@@ -103,6 +103,25 @@ class ReindexTest(BitcoinTestFramework):
         with node.assert_debug_log(["Verifying and repairing masternode list diffs"], timeout=10):
             self.restart_node(0, extra_args=["-forceevodbrepair"])
 
+    def continue_reindex_after_shutdown(self):
+        node = self.nodes[0]
+        self.generate(node, 1500)
+
+        # Restart node with reindex and stop reindex as soon as it starts reindexing
+        self.log.info("Restarting node while reindexing..")
+        node.stop_node()
+        with node.busy_wait_for_debug_log([b'initload thread start']):
+            node.start(['-blockfilterindex', '-reindex'])
+            node.wait_for_rpc_connection(wait_for_import=False)
+        node.stop_node()
+
+        # Start node without the reindex flag and verify it does not wipe the indexes data again
+        db_path = node.chain_path / 'indexes' / 'blockfilter' / 'basic' / 'db'
+        with node.assert_debug_log(expected_msgs=[f'Opening LevelDB in {db_path}'], unexpected_msgs=[f'Wiping LevelDB in {db_path}']):
+            node.start(['-blockfilterindex'])
+            node.wait_for_rpc_connection(wait_for_import=False)
+        node.stop_node()
+
     def run_test(self):
         self.reindex(False)
         self.reindex(True)
@@ -117,6 +136,7 @@ class ReindexTest(BitcoinTestFramework):
         self.kill_after_reindex(True)
 
         self.no_repair_after_fresh_sync()
+        self.continue_reindex_after_shutdown()
 
 
 if __name__ == '__main__':
