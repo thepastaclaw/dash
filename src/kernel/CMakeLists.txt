@@ -114,7 +114,6 @@ add_library(bitcoinkernel STATIC EXCLUDE_FROM_ALL
   ../txdb.cpp
   ../txmempool.cpp
   ../uint256.cpp
-  ../util/batchpriority.cpp
   ../util/bytevectorhash.cpp
   ../util/chaintype.cpp
   ../util/check.cpp
