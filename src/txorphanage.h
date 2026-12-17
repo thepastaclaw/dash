@@ -99,6 +99,9 @@ protected:
 
     /** Cumulative size of all transactions in the orphan map */
     size_t m_orphan_tx_size{0};
+
+    /** Timestamp for the next scheduled sweep of expired orphans */
+    int64_t m_next_sweep{0};
 };
 
 #endif // BITCOIN_TXORPHANAGE_H
