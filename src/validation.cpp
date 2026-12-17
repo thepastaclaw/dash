@@ -4289,7 +4289,7 @@ bool Chainstate::ActivateBestChain(BlockValidationState& state, std::shared_ptr<
             } // release MempoolMutex
             // Notify external listeners about the new tip, even if pindexFork == pindexNewTip.
             if (this == &m_chainman.ActiveChainstate()) {
-                GetMainSignals().ActiveTipChange(pindexNewTip, m_chainman.IsInitialBlockDownload());
+                GetMainSignals().ActiveTipChange(*Assert(pindexNewTip), m_chainman.IsInitialBlockDownload());
             }
         } // release cs_main
         if (stalled) return false;
@@ -4564,7 +4564,7 @@ bool Chainstate::InvalidateBlock(BlockValidationState& state, CBlockIndex* pinde
 
         // Fire ActiveTipChange now for the current chain tip to make sure clients are notified.
         // ActivateBestChain may call this as well, but not necessarily.
-        GetMainSignals().ActiveTipChange(m_chain.Tip(), m_chainman.IsInitialBlockDownload());
+        GetMainSignals().ActiveTipChange(*Assert(m_chain.Tip()), m_chainman.IsInitialBlockDownload());
     }
     return !stalled;
 }
