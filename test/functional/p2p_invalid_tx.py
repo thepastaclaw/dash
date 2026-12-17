@@ -214,15 +214,11 @@ class InvalidTxRequestTest(BitcoinTestFramework):
         rejected_parent.vin.append(CTxIn(outpoint=COutPoint(tx_orphan_2_invalid.sha256, 0)))
         rejected_parent.vout.append(CTxOut(nValue=11 * COIN, scriptPubKey=SCRIPT_PUB_KEY_OP_TRUE))
         rejected_parent.rehash()
-        if resolve_via_block:
-            # connecting the block advanced the tip, which resets the recent rejects filter, so the
-            # parent is no longer known to be rejected here and this orphan is kept after all
-            expected_orphans = tx_count_to_orphan + 1
+        # The recent rejects filter is reset when the tip changes, before the orphans resolved by
+        # that tip are reconsidered, so the invalid parent is still known to be rejected here.
+        expected_orphans = tx_count_to_orphan
+        with node.assert_debug_log([f'not keeping orphan with rejected parents {rejected_parent.hash}']):
             node.p2ps[0].send_txs_and_test([rejected_parent], node, success=False)
-        else:
-            expected_orphans = tx_count_to_orphan
-            with node.assert_debug_log([f'not keeping orphan with rejected parents {rejected_parent.hash}']):
-                node.p2ps[0].send_txs_and_test([rejected_parent], node, success=False)
 
         self.log.info('Test that a peer disconnection causes erase its transactions from the orphan pool')
         # Unlike upstream, this helper runs twice with a node restart in between, so the id of

@@ -601,10 +601,12 @@ public:
     }
 
     /** Overridden from CValidationInterface. */
+    void ActiveTipChange(const CBlockIndex* new_tip, bool) override
+        EXCLUSIVE_LOCKS_REQUIRED(!m_tx_download_mutex);
     void BlockConnected(ChainstateRole role, const std::shared_ptr<const CBlock>& pblock, const CBlockIndex* pindexConnected) override
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_recent_confirmed_transactions_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_tx_download_mutex);
     void BlockDisconnected(const std::shared_ptr<const CBlock> &block, const CBlockIndex* pindex) override
-        EXCLUSIVE_LOCKS_REQUIRED(!m_recent_confirmed_transactions_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_tx_download_mutex);
     void UpdatedBlockTip(const CBlockIndex *pindexNew, const CBlockIndex *pindexFork, bool fInitialDownload) override
         EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex);
     void BlockChecked(const CBlock& block, const uint256& hash, const BlockValidationState& state) override
@@ -614,15 +616,15 @@ public:
 
     /** Implement NetEventsInterface */
     void InitializeNode(const CNode& node, ServiceFlags our_services) override
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex);
-    void FinalizeNode(const CNode& node) override EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_tx_download_mutex);
+    void FinalizeNode(const CNode& node) override EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_tx_download_mutex);
     bool HasAllDesirableServiceFlags(ServiceFlags services) const override;
     bool ProcessMessages(CNode* pfrom, std::atomic<bool>& interrupt) override
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_recent_confirmed_transactions_mutex,
-                                 !m_most_recent_block_mutex, g_msgproc_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex,
+                                 !m_most_recent_block_mutex, g_msgproc_mutex, !m_tx_download_mutex);
     bool SendMessages(CNode* pto) override
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_recent_confirmed_transactions_mutex,
-                                 !m_most_recent_block_mutex, g_msgproc_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex,
+                                 !m_most_recent_block_mutex, g_msgproc_mutex, !m_tx_download_mutex);
 
     /** Implement PeerManager */
     void StartScheduledTasks(CScheduler& scheduler) override;
@@ -646,8 +648,8 @@ public:
     void UnitTestMisbehaving(NodeId peer_id, int howmuch) override EXCLUSIVE_LOCKS_REQUIRED(!m_peer_mutex) { Misbehaving(*Assert(GetPeerRef(peer_id)), howmuch, ""); };
     void ProcessMessage(CNode& pfrom, const std::string& msg_type, DataStream& vRecv,
                         const std::chrono::microseconds time_received, const std::atomic<bool>& interruptMsgProc) override
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_recent_confirmed_transactions_mutex,
-                                 !m_most_recent_block_mutex, g_msgproc_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex,
+                                 !m_most_recent_block_mutex, g_msgproc_mutex, !m_tx_download_mutex);
     void UpdateLastBlockAnnounceTime(NodeId node, int64_t time_in_seconds) override;
     ServiceFlags GetDesirableServiceFlags(ServiceFlags services) const override;
     size_t GetRequestedObjectCount(NodeId nodeid) const override EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex);
@@ -779,12 +781,12 @@ private:
     /** Handle a transaction whose result was not MempoolAcceptResult::ResultType::VALID.
      * Updates m_object_request, m_recent_rejects and m_orphanage. */
     void ProcessInvalidTx(NodeId nodeid, const CTransactionRef& tx, const TxValidationState& result)
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, cs_main);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, cs_main, m_tx_download_mutex);
 
     /** Handle a transaction whose result was MempoolAcceptResult::ResultType::VALID.
      * Updates m_object_request and m_orphanage. Also queues the tx for relay. */
     void ProcessValidTx(NodeId nodeid, const CTransactionRef& tx)
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, cs_main);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, cs_main, m_tx_download_mutex);
 
     /**
      * Reconsider orphan transactions after a parent has been accepted to the mempool.
@@ -798,7 +800,7 @@ private:
      *                     will be empty.
      */
     bool ProcessOrphanTx(NodeId node_id)
-        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(!m_object_request_mutex, !m_peer_mutex, !m_tx_download_mutex);
 
     /** Process a single headers message from a peer.
      *
@@ -879,6 +881,14 @@ private:
     CDSTXManager& m_dstxman;
     ChainstateManager& m_chainman;
     CTxMemPool& m_mempool;
+
+    /** Synchronizes the tx download state that cs_main used to guard: the rejection
+     * filters and TxOrphanage. Dash's tx request tracker (m_object_request) already has
+     * its own m_object_request_mutex, so it is not covered by this mutex.
+     *
+     * m_tx_download_mutex must be acquired before mempool.cs and before m_object_request_mutex.
+     */
+    Mutex m_tx_download_mutex;
     std::unique_ptr<TxReconciliationTracker> m_txreconciliation;
     CActiveMasternodeManager* const m_nodeman; //!< null if non-masternode mode; non-null implies masternode mode
     CJWalletManager* const m_cj_walletman; //!< null in masternode mode and in wallet-disabled builds
@@ -1044,7 +1054,7 @@ private:
     std::atomic<std::chrono::seconds> m_block_stalling_timeout{BLOCK_STALLING_TIMEOUT_DEFAULT};
 
     bool AlreadyHave(const CInv& inv)
-        EXCLUSIVE_LOCKS_REQUIRED(cs_main, !m_recent_confirmed_transactions_mutex);
+        EXCLUSIVE_LOCKS_REQUIRED(cs_main, m_tx_download_mutex);
     bool DeferAnnouncement(const CInv& inv) const;
 
     /**
@@ -1066,8 +1076,7 @@ private:
      *
      * Memory used: 1.3 MB
      */
-    CRollingBloomFilter m_recent_rejects GUARDED_BY(::cs_main){120'000, 0.000'001};
-    uint256 hashRecentRejectsChainTip GUARDED_BY(cs_main);
+    CRollingBloomFilter m_recent_rejects GUARDED_BY(m_tx_download_mutex){120'000, 0.000'001};
 
     /*
      * Filter for transactions that have been recently confirmed.
@@ -1084,8 +1093,7 @@ private:
      * transaction per day that would be inadvertently ignored (which is the
      * same probability that we have in the reject filter).
      */
-    Mutex m_recent_confirmed_transactions_mutex;
-    CRollingBloomFilter m_recent_confirmed_transactions GUARDED_BY(m_recent_confirmed_transactions_mutex){48'000, 0.000'001};
+    CRollingBloomFilter m_recent_confirmed_transactions GUARDED_BY(m_tx_download_mutex){48'000, 0.000'001};
 
     /**
      * For sending `inv`s to inbound peers, we use a single (exponentially
@@ -1204,7 +1212,7 @@ private:
     int m_peers_downloading_from GUARDED_BY(cs_main) = 0;
 
     /** Storage for orphan information */
-    TxOrphanage m_orphanage;
+    TxOrphanage m_orphanage GUARDED_BY(m_tx_download_mutex);
 
     /** Tracks announced inventories (transactions and all Dash-specific object types), and which
      *  peer to request them from next. All policy (preferredness, delays, per-type expiry) is
@@ -1926,7 +1934,7 @@ void PeerManagerImpl::UpdateLastBlockAnnounceTime(NodeId node, int64_t time_in_s
 void PeerManagerImpl::InitializeNode(const CNode& node, ServiceFlags our_services) {
     NodeId nodeid = node.GetId();
     {
-        LOCK(cs_main);
+        LOCK(cs_main); // For m_node_states
         m_node_states.emplace_hint(m_node_states.end(), std::piecewise_construct, std::forward_as_tuple(nodeid), std::forward_as_tuple(node.IsInboundConn()));
         assert(WITH_LOCK(m_object_request_mutex, return m_object_request.Count(nodeid)) == 0);
     }
@@ -1995,7 +2003,10 @@ void PeerManagerImpl::FinalizeNode(const CNode& node) {
             }
         }
     }
-    m_orphanage.EraseForPeer(nodeid);
+    {
+        LOCK(m_tx_download_mutex);
+        m_orphanage.EraseForPeer(nodeid);
+    }
     WITH_LOCK(m_object_request_mutex, m_object_request.DisconnectedPeer(nodeid));
     if (m_txreconciliation) m_txreconciliation->ForgetPeer(nodeid);
     m_num_preferred_download_peers -= state->fPreferredDownload;
@@ -2012,6 +2023,7 @@ void PeerManagerImpl::FinalizeNode(const CNode& node) {
         assert(m_num_preferred_download_peers == 0);
         assert(m_peers_downloading_from == 0);
         assert(m_outbound_peers_with_protect_from_disconnect == 0);
+        LOCK(m_tx_download_mutex);
         assert(m_orphanage.Size() == 0);
         assert(WITH_LOCK(m_object_request_mutex, return m_object_request.Size()) == 0);
     }
@@ -2360,6 +2372,20 @@ void PeerManagerImpl::StartScheduledTasks(CScheduler& scheduler)
     scheduler.scheduleFromNow([&] { ReattemptInitialBroadcast(scheduler); }, delta);
 }
 
+void PeerManagerImpl::ActiveTipChange(const CBlockIndex* new_tip, bool is_ibd)
+{
+    AssertLockNotHeld(m_mempool.cs);
+    AssertLockNotHeld(m_tx_download_mutex);
+
+    if (!is_ibd) {
+        LOCK(m_tx_download_mutex);
+        // If the chain tip has changed, previously rejected transactions might now be valid, e.g. due
+        // to a timelock. Reset the rejection filter to give those transactions another chance if we
+        // see them again.
+        m_recent_rejects.reset();
+    }
+}
+
 /**
  * Evict orphan txn pool entries based on a newly connected
  * block. Also save the time of the last tip update and
@@ -2401,13 +2427,19 @@ void PeerManagerImpl::BlockConnected(
 
     // Orphans included in or conflicted by the block can never be accepted, so drop them before
     // reconsidering the ones the block may have just made acceptable.
-    m_orphanage.EraseForBlock(*pblock);
+    {
+        LOCK(m_tx_download_mutex);
+        m_orphanage.EraseForBlock(*pblock);
+    }
 
     // Candidates are sourced from a block and therefore cannot be attributed to a peer, we use -1 as the identifier
     bool have_candidates{true};
     {
         LOCK(::cs_main);
-        m_orphanage.SetCandidatesByBlock(*pblock);
+        {
+            LOCK(m_tx_download_mutex);
+            m_orphanage.SetCandidatesByBlock(*pblock);
+        }
         // Keep processing as valid orphans may enable processing of their descendants
         while (have_candidates) {
             have_candidates = ProcessOrphanTx(/*node_id=*/-1);
@@ -2419,7 +2451,7 @@ void PeerManagerImpl::BlockConnected(
     }
 
     {
-        LOCK(m_recent_confirmed_transactions_mutex);
+        LOCK(m_tx_download_mutex);
         for (const auto& ptx : pblock->vtx) {
             m_recent_confirmed_transactions.insert(ptx->GetHash().ToUint256());
             // Version 2 asset unlocks are announced and deduplicated by instance hash; record the
@@ -2443,7 +2475,7 @@ void PeerManagerImpl::BlockDisconnected(const std::shared_ptr<const CBlock> &blo
     // block's worth of transactions in it, but that should be fine, since
     // presumably the most common case of relaying a confirmed transaction
     // should be just after a new block containing it is found.
-    LOCK(m_recent_confirmed_transactions_mutex);
+    LOCK(m_tx_download_mutex);
     m_recent_confirmed_transactions.reset();
 }
 
@@ -2595,23 +2627,14 @@ bool PeerManagerImpl::AlreadyHave(const CInv& inv)
     case MSG_DSTX:
     case MSG_ASSET_UNLOCK:
         {
-            if (m_chainman.ActiveChain().Tip()->GetBlockHash() != hashRecentRejectsChainTip)
-            {
-                // If the chain tip has changed previously rejected transactions
-                // might be now valid, e.g. due to a nLockTime'd tx becoming valid,
-                // or a double-spend. Reset the rejects filter and give those
-                // txs a second chance.
-                hashRecentRejectsChainTip = m_chainman.ActiveChain().Tip()->GetBlockHash();
-                m_recent_rejects.reset();
-            }
+            AssertLockHeld(m_tx_download_mutex);
 
             if (inv.IsMsgAssetUnlock()) {
                 // inv.hash is the instance hash of a version 2 asset unlock. Rejects and mined
                 // instances are tracked by instance hash, so a rejected or already-mined stale
                 // instance never blocks a fresher re-signed instance of the same withdrawal
                 // (which shares its txid) yet is not endlessly re-requested either.
-                if (WITH_LOCK(m_recent_confirmed_transactions_mutex,
-                              return m_recent_confirmed_transactions.contains(inv.hash))) {
+                if (m_recent_confirmed_transactions.contains(inv.hash)) {
                     return true;
                 }
                 return m_recent_rejects.contains(inv.hash) ||
@@ -2620,10 +2643,7 @@ bool PeerManagerImpl::AlreadyHave(const CInv& inv)
 
             if (m_orphanage.HaveTx(inv.hash)) return true;
 
-            {
-                LOCK(m_recent_confirmed_transactions_mutex);
-                if (m_recent_confirmed_transactions.contains(inv.hash)) return true;
-            }
+            if (m_recent_confirmed_transactions.contains(inv.hash)) return true;
 
             if (m_mempool.exists(inv.hash) ||
                 (inv.IsMsgDstx() && static_cast<bool>(m_dstxman.GetDSTX(inv.hash)))) {
@@ -3632,6 +3652,7 @@ void PeerManagerImpl::ProcessInvalidTx(NodeId nodeid, const CTransactionRef& ptx
 {
     AssertLockNotHeld(m_peer_mutex);
     AssertLockHeld(cs_main);
+    AssertLockHeld(m_tx_download_mutex);
 
     LogDebug(BCLog::MEMPOOLREJ, "%s from peer=%d was not accepted: %s\n",
         ptx->GetHash().ToString(),
@@ -3660,6 +3681,7 @@ void PeerManagerImpl::ProcessValidTx(NodeId nodeid, const CTransactionRef& tx)
 {
     AssertLockNotHeld(m_peer_mutex);
     AssertLockHeld(cs_main);
+    AssertLockHeld(m_tx_download_mutex);
 
     // As this version of the transaction was acceptable, we can forget about any requests for it.
     // No-op if the tx is not in m_object_request.
@@ -3679,7 +3701,7 @@ void PeerManagerImpl::ProcessValidTx(NodeId nodeid, const CTransactionRef& tx)
 
 bool PeerManagerImpl::ProcessOrphanTx(NodeId node_id)
 {
-    LOCK(cs_main);
+    LOCK2(::cs_main, m_tx_download_mutex);
 
     CTransactionRef porphanTx = nullptr;
 
@@ -4820,7 +4842,7 @@ void PeerManagerImpl::ProcessMessage(CNode& pfrom, const std::string& msg_type, 
 
         const bool reject_tx_invs{RejectIncomingTxs(pfrom)};
 
-        LOCK(cs_main);
+        LOCK2(cs_main, m_tx_download_mutex);
 
         const auto current_time{GetTime<std::chrono::microseconds>()};
         uint256* best_block{nullptr};
@@ -5235,7 +5257,7 @@ void PeerManagerImpl::ProcessMessage(CNode& pfrom, const std::string& msg_type, 
             }
         }
 
-        LOCK(cs_main);
+        LOCK2(cs_main, m_tx_download_mutex);
 
         if (AlreadyHave(inv)) {
             if (pfrom.HasPermission(NetPermissionFlags::ForceRelay)) {
@@ -6281,6 +6303,7 @@ bool PeerManagerImpl::ProcessMessages(CNode* pfrom, std::atomic<bool>& interrupt
         //  by another peer that was already processed; in that case,
         //  the extra work may not be noticed, possibly resulting in an
         //  unnecessary 100ms delay)
+        LOCK(m_tx_download_mutex);
         if (m_orphanage.HaveTxToReconsider(peer->m_id)) fMoreWork = true;
     } catch (const std::exception& e) {
         LogPrint(BCLog::NET, "%s(%s, %u bytes): Exception '%s' (%s) caught\n", __func__, SanitizeString(msg.m_type), msg.m_message_size, e.what(), typeid(e).name());
@@ -7228,7 +7251,7 @@ bool PeerManagerImpl::SendMessages(CNode* pto)
         // In the order they were announced, as many as the peer's pending announcements leave room for. The rest
         // wait until its earlier announcements have been requested. The handler's state can change meanwhile, e.g.
         // on an mnsync reset, and AlreadyHave() would then claim the rest without requesting them.
-        LOCK(cs_main);
+        LOCK2(cs_main, m_tx_download_mutex);
         auto& held{peer->m_deferred_announcements};
         auto released{held.begin()};
         while (released != held.end() && !DeferAnnouncement(*released) &&
@@ -7256,7 +7279,7 @@ bool PeerManagerImpl::SendMessages(CNode* pto)
     std::vector<CInv> requested;
     std::vector<CInv> already_have;
     {
-        LOCK(cs_main);
+        LOCK2(cs_main, m_tx_download_mutex);
         CNodeState& state{*Assert(State(pto->GetId()))};
         for (const CInv& inv : requestable) {
             if (AlreadyHave(inv)) {
