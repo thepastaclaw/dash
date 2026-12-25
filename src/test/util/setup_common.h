@@ -71,6 +71,8 @@ struct TestOpts {
     bool coins_db_in_memory{true};
     bool block_tree_db_in_memory{true};
     bool dash_dbs_in_memory{true};
+    bool setup_net{true};
+    bool setup_validation_interface{true};
 };
 
 /** Basic testing setup.
