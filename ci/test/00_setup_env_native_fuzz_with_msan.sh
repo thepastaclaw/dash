@@ -15,7 +15,7 @@ export CONTAINER_NAME="ci_native_fuzz_msan"
 export PACKAGES="ninja-build"
 # BDB generates false-positives and will be removed in future
 export DEP_OPTS="DEBUG=1 NO_BDB=1 NO_QT=1 CC=clang CXX=clang++ CFLAGS='${MSAN_FLAGS}' CXXFLAGS='${MSAN_AND_LIBCXX_FLAGS}'"
-export GOAL="install"
+export GOAL="all"
 # _FORTIFY_SOURCE is not compatible with MSAN.
 # depends' toolchain file applies its DEBUG=1 defines to Debug builds only, so
 # repeat the libc++ debug hardening mode here to keep it on in this build.
