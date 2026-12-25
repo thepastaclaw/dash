@@ -120,11 +120,6 @@ bool AutoFile::Commit()
     return ::FileCommit(m_file);
 }
 
-bool AutoFile::IsError()
-{
-    return ferror(m_file);
-}
-
 bool AutoFile::Truncate(uint64_t size)
 {
     return ::TruncateFile(m_file, size);
