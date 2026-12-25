@@ -35,6 +35,7 @@
 #include <test/util/masternode.h>
 #include <test/util/random.h>
 #include <test/util/setup_common.h>
+#include <test/util/transaction_utils.h>
 #include <test/util/txmempool.h>
 #include <test/util/validation.h>
 #include <uint256.h>
