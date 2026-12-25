@@ -79,6 +79,11 @@ User-Space, Statically Defined Tracing (USDT) dependencies (enable with `-DWITH_
 sudo apt install systemtap-sdt-dev
 ```
 
+IPC-enabled binaries are compiled  with `-DENABLE_IPC=ON` and require the following dependencies.
+Skip if you do not need IPC functionality.
+
+    sudo apt-get install libcapnp-dev capnproto
+
 GUI dependencies:
 
 To build dash-qt, install the required Qt 5 development packages and pass
@@ -152,6 +157,11 @@ User-Space, Statically Defined Tracing (USDT) dependencies (enable with `-DWITH_
 ```sh
 sudo dnf install systemtap-sdt-devel
 ```
+
+IPC-enabled binaries are compiled  with `-DENABLE_IPC=ON` and require the following dependency.
+Skip if you do not need IPC functionality.
+
+    sudo dnf install capnproto
 
 GUI dependencies:
 
