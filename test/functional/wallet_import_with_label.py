@@ -34,7 +34,7 @@ class ImportWithLabel(BitcoinTestFramework):
         self.log.info("Import a watch-only address with a label.")
         address = self.nodes[0].getnewaddress()
         label = "Test Label"
-        self.nodes[1].importaddress(address, label)
+        self.nodes[1].importaddress(address, label=label)
         test_address(self.nodes[1],
                      address,
                      iswatchonly=True,
@@ -67,7 +67,7 @@ class ImportWithLabel(BitcoinTestFramework):
         )
         priv_key2 = self.nodes[0].dumpprivkey(address2)
         label2 = "Test Label 2"
-        self.nodes[1].importprivkey(priv_key2, label2)
+        self.nodes[1].importprivkey(priv_key2, label=label2)
 
         test_address(self.nodes[1], address2, labels=[label2])
 
@@ -75,7 +75,7 @@ class ImportWithLabel(BitcoinTestFramework):
         self.log.info("Import a watch-only address with a label.")
         address3 = self.nodes[0].getnewaddress()
         label3_addr = "Test Label 3 for importaddress"
-        self.nodes[1].importaddress(address3, label3_addr)
+        self.nodes[1].importaddress(address3, label=label3_addr)
         test_address(self.nodes[1],
                      address3,
                      iswatchonly=True,
@@ -88,7 +88,7 @@ class ImportWithLabel(BitcoinTestFramework):
         )
         priv_key3 = self.nodes[0].dumpprivkey(address3)
         label3_priv = "Test Label 3 for importprivkey"
-        self.nodes[1].importprivkey(priv_key3, label3_priv)
+        self.nodes[1].importprivkey(priv_key3, label=label3_priv)
 
         test_address(self.nodes[1], address3, labels=[label3_priv])
 
@@ -99,7 +99,7 @@ class ImportWithLabel(BitcoinTestFramework):
         self.log.info("Import a watch-only legacy address with a label.")
         address4 = self.nodes[0].getnewaddress()
         label4_addr = "Test Label 4 for importaddress"
-        self.nodes[1].importaddress(address4, label4_addr)
+        self.nodes[1].importaddress(address4, label=label4_addr)
         test_address(self.nodes[1],
                      address4,
                      iswatchonly=True,

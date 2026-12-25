@@ -84,7 +84,7 @@ class RpcCreateMultiSigTest(BitcoinTestFramework):
             # Results should be the same as this legacy one
             legacy_addr = node0.createmultisig(2, keys)['address']
             if self.is_bdb_compiled():
-                assert_equal(legacy_addr, wmulti0.addmultisigaddress(2, keys, '')['address'])
+                assert_equal(legacy_addr, wmulti0.addmultisigaddress(2, keys, label='')['address'])
 
         self.log.info('Testing sortedmulti descriptors with BIP 67 test vectors')
         with open(os.path.join(os.path.dirname(os.path.realpath(__file__)), 'data/rpc_bip67.json'), encoding='utf-8') as f:
@@ -161,7 +161,7 @@ class RpcCreateMultiSigTest(BitcoinTestFramework):
 
         if self.is_bdb_compiled():
             # compare against addmultisigaddress
-            msigw = wmulti.addmultisigaddress(self.nsigs, self.pub, None)
+            msigw = wmulti.addmultisigaddress(self.nsigs, self.pub, label=None)
             maddw = msigw["address"]
             mredeemw = msigw["redeemScript"]
             assert_equal(desc, drop_origins(msigw['descriptor']))

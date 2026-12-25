@@ -491,7 +491,7 @@ class WalletTest(BitcoinTestFramework):
 
             # This will raise an exception for importing an address with the PS2H flag
             temp_address = self.nodes[1].getnewaddress()
-            assert_raises_rpc_error(-5, "Cannot use the p2sh flag with an address - use a script instead", self.nodes[0].importaddress, temp_address, "label", False, True)
+            assert_raises_rpc_error(-5, "Cannot use the p2sh flag with an address - use a script instead", self.nodes[0].importaddress, temp_address, label="label", rescan=False, p2sh=True)
 
             # This will raise an exception for attempting to dump the private key of an address you do not own
             assert_raises_rpc_error(-4, "Private key for address %s is not known" % temp_address, self.nodes[0].dumpprivkey, temp_address)
