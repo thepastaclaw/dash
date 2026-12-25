@@ -22,7 +22,6 @@
 #include <uint256.h>
 #include <util/chaintype.h>
 #include <util/strencodings.h>
-#include <versionbits.h>
 
 #include <algorithm>
 #include <cassert>
@@ -218,18 +217,18 @@ public:
         consensus.fPowNoRetargeting = false;
         consensus.nPowKGWHeight = 15200;
         consensus.nPowDGWHeight = 34140;
-        consensus.nRuleChangeActivationThreshold = 1815; // 90% of 2016
-        consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1815; // 90%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].bit = 14;
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nStartTime = 1794182400;     // Monday, November 9, 2026 0:00:00
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nTimeout = 1857340800;       // Thursday, November 9, 2028 0:00:00
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nWindowSize = 4032;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdStart = 3226;     // 80% of 4032
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].period = 4032;
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].threshold = 3226;     // 80% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdMin = 2420;       // 60% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].useEHF = true;
@@ -237,8 +236,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].bit = 15;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nStartTime = 1797292800;     // Tuesday, December 15, 2026 0:00:00
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nTimeout = 1860451200;       // Friday, December 15, 2028 0:00:00
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nWindowSize = 4032;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdStart = 3226;     // 80% of 4032
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].period = 4032;
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].threshold = 3226;     // 80% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdMin = 2420;       // 60% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nFalloffCoeff = 5;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].useEHF = true;
@@ -246,8 +245,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].bit = 16;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nWindowSize = 4032;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdStart = 3226;     // 80% of 4032
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].period = 4032;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].threshold = 3226;     // 80% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdMin = 2420;       // 60% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].useEHF = true;
@@ -255,8 +254,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].bit = 17;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nWindowSize = 4032;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdStart = 3226;     // 80% of 4032
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].period = 4032;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].threshold = 3226;     // 80% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdMin = 2420;       // 60% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].useEHF = true;
@@ -264,8 +263,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].bit = 18;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nWindowSize = 4032;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdStart = 3226;     // 80% of 4032
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].period = 4032;
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].threshold = 3226;     // 80% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdMin = 2420;       // 60% of 4032
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].useEHF = true;
@@ -469,18 +468,18 @@ public:
         consensus.fPowNoRetargeting = false;
         consensus.nPowKGWHeight = 4002; // nPowKGWHeight >= nPowDGWHeight means "no KGW"
         consensus.nPowDGWHeight = 4002; // TODO: make sure to drop all spork6 related code on next testnet reset
-        consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
-        consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].bit = 14;
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nStartTime = 1790208000;     // Thursday, September 24, 2026 0:00:00
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nWindowSize = 100;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdStart = 80;       // 80% of 100
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].period = 100;
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].threshold = 80;       // 80% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdMin = 60;         // 60% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].useEHF = true;
@@ -488,8 +487,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].bit = 15;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nStartTime = 1796601600;     // Monday, December 7, 2026 0:00:00
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nWindowSize = 100;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdStart = 80;       // 80% of 100
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].period = 100;
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].threshold = 80;       // 80% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdMin = 60;         // 60% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nFalloffCoeff = 5;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].useEHF = true;
@@ -497,8 +496,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].bit = 16;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nWindowSize = 100;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdStart = 80;       // 80% of 100
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].period = 100;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].threshold = 80;       // 80% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdMin = 60;         // 60% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].useEHF = true;
@@ -506,8 +505,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].bit = 17;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nWindowSize = 100;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdStart = 80;       // 80% of 100
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].period = 100;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].threshold = 80;       // 80% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdMin = 60;         // 60% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].useEHF = true;
@@ -515,8 +514,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].bit = 18;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nWindowSize = 100;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdStart = 80;       // 80% of 100
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].period = 100;
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].threshold = 80;       // 80% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdMin = 60;         // 60% of 100
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].useEHF = true;
@@ -708,18 +707,18 @@ public:
         consensus.fPowNoRetargeting = false;
         consensus.nPowKGWHeight = 4001; // nPowKGWHeight >= nPowDGWHeight means "no KGW"
         consensus.nPowDGWHeight = 4001;
-        consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
-        consensus.nMinerConfirmationWindow = 2016; // nPowTargetTimespan / nPowTargetSpacing
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].bit = 14;
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nStartTime = 1751328000;    // July 1, 2025
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nWindowSize = 120;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdStart = 96;       // 80% of 120
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].period = 120;
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].threshold = 96;       // 80% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdMin = 72;         // 60% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].useEHF = true;
@@ -727,8 +726,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].bit = 15;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nStartTime = 1751328000;    // July 1, 2025
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nWindowSize = 120;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdStart = 96;       // 80% of 120
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].period = 120;
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].threshold = 96;       // 80% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdMin = 72;         // 60% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nFalloffCoeff = 5;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].useEHF = true;
@@ -736,8 +735,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].bit = 16;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nWindowSize = 120;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdStart = 96;       // 80% of 120
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].period = 120;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].threshold = 96;       // 80% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdMin = 72;         // 60% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].useEHF = true;
@@ -745,8 +744,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].bit = 17;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nWindowSize = 120;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdStart = 96;       // 80% of 120
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].period = 120;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].threshold = 96;       // 80% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdMin = 72;         // 60% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].useEHF = true;
@@ -754,8 +753,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].bit = 18;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nWindowSize = 120;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdStart = 96;       // 80% of 120
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].period = 120;
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].threshold = 96;       // 80% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdMin = 72;         // 60% of 120
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nFalloffCoeff = 5;          // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].useEHF = true;
@@ -1031,19 +1030,19 @@ public:
         consensus.fPowNoRetargeting = true;
         consensus.nPowKGWHeight = 15200; // same as mainnet
         consensus.nPowDGWHeight = 34140; // same as mainnet
-        consensus.nRuleChangeActivationThreshold = 108; // 75% for testchains
-        consensus.nMinerConfirmationWindow = 144; // Faster than normal for regtest (144 instead of 2016)
 
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 108; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 144; // Faster than normal for regtest (144 instead of 2016)
 
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].bit = 14;
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nWindowSize = 250;
-        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdStart = 250 / 5 * 4;     // 80% of window size
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].period = 250;
+        consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].threshold = 250 / 5 * 4;     // 80% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nThresholdMin = 250 / 5 * 3;       // 60% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].nFalloffCoeff = 5;                 // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES].useEHF = true;
@@ -1051,8 +1050,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].bit = 15;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nWindowSize = 250;
-        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdStart = 250 / 5 * 4;     // 80% of window size
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].period = 250;
+        consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].threshold = 250 / 5 * 4;     // 80% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nThresholdMin = 250 / 5 * 3;       // 60% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].nFalloffCoeff = 5;
         consensus.vDeployments[Consensus::DEPLOYMENT_RELAY_FEE].useEHF = true;
@@ -1060,8 +1059,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].bit = 16;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nWindowSize = 250;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdStart = 250 / 5 * 4;     // 80% of window size
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].period = 250;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].threshold = 250 / 5 * 4;     // 80% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nThresholdMin = 250 / 5 * 3;       // 60% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].nFalloffCoeff = 5;                 // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI].useEHF = true;
@@ -1069,8 +1068,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].bit = 17;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nWindowSize = 250;
-        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdStart = 250 / 5 * 4;     // 80% of window size
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].period = 250;
+        consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].threshold = 250 / 5 * 4;     // 80% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nThresholdMin = 250 / 5 * 3;       // 60% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].nFalloffCoeff = 5;                 // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_PQAI2].useEHF = true;
@@ -1078,8 +1077,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].bit = 18;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nStartTime = 0;
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nWindowSize = 250;
-        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdStart = 250 / 5 * 4;     // 80% of window size
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].period = 250;
+        consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].threshold = 250 / 5 * 4;     // 80% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nThresholdMin = 250 / 5 * 3;       // 60% of window size
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].nFalloffCoeff = 5;                 // this corresponds to 10 periods
         consensus.vDeployments[Consensus::DEPLOYMENT_ECDSA_FREEZE].useEHF = true;
@@ -1286,10 +1285,10 @@ private:
             consensus.vDeployments[deployment_pos].nTimeout = version_bits_params.timeout;
             consensus.vDeployments[deployment_pos].min_activation_height = version_bits_params.min_activation_height;
             if (version_bits_params.window_size != -1) {
-                consensus.vDeployments[deployment_pos].nWindowSize = version_bits_params.window_size;
+                consensus.vDeployments[deployment_pos].period = version_bits_params.window_size;
             }
             if (version_bits_params.threshold_start != -1) {
-                consensus.vDeployments[deployment_pos].nThresholdStart = version_bits_params.threshold_start;
+                consensus.vDeployments[deployment_pos].threshold = version_bits_params.threshold_start;
             }
             if (version_bits_params.threshold_min != -1) {
                 consensus.vDeployments[deployment_pos].nThresholdMin = version_bits_params.threshold_min;

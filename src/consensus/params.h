@@ -11,6 +11,7 @@
 #include <uint256.h>
 #include <llmq/params.h>
 
+#include <array>
 #include <chrono>
 #include <limits>
 #include <optional>
@@ -71,13 +72,18 @@ struct BIP9Deployment {
      *  boundary.
      */
     int min_activation_height{0};
-    /** The number of past blocks (including the block under consideration) to be taken into account for locking in a fork. */
-    int64_t nWindowSize{0};
-    /** A starting number of blocks, in the range of 1..nWindowSize, which must signal for a fork in order to lock it in. */
-    int64_t nThresholdStart{0};
-    /** A minimum number of blocks, in the range of 1..nWindowSize, which must signal for a fork in order to lock it in. */
+    /** Period of blocks to check signalling in: the number of past blocks (including the block under consideration) to be taken into account for locking in a fork. */
+    uint32_t period{2016};
+    /**
+     * Minimum blocks including miner confirmation of the total of 2016 blocks in a retargeting period,
+     * which is also used for BIP9 deployments.
+     * Examples: 1916 for 95%, 1512 for testchains.
+     * This is the starting number, in the range of 1..period, if nThresholdMin and nFalloffCoeff are set.
+     */
+    uint32_t threshold{1916};
+    /** A minimum number of blocks, in the range of 1..period, which must signal for a fork in order to lock it in. */
     int64_t nThresholdMin{0};
-    /** A coefficient which adjusts the speed a required number of signaling blocks is decreasing from nThresholdStart to nThresholdMin at with each period. */
+    /** A coefficient which adjusts the speed a required number of signaling blocks is decreasing from threshold to nThresholdMin at with each period. */
     int64_t nFalloffCoeff{0};
     /** This value is used for forks activated by masternodes.
       * false means it is a regular fork, no masternodes confirmation is needed.
@@ -171,16 +177,7 @@ struct Params {
     /** Don't warn about unknown BIP 9 activations below this height.
      * This prevents us from warning about the CSV and DIP activations. */
     int MinBIP9WarningHeight;
-    /**
-     * Minimum blocks including miner confirmation of the total of nMinerConfirmationWindow blocks in a retargeting period,
-     * (nPowTargetTimespan / nPowTargetSpacing) which is also used for BIP9 deployments.
-     * Default BIP9Deployment::nThresholdStart value for deployments where it's not specified and for unknown deployments.
-     * Examples: 1916 for 95%, 1512 for testchains.
-     */
-    uint32_t nRuleChangeActivationThreshold;
-    // Default BIP9Deployment::nWindowSize value for deployments where it's not specified and for unknown deployments.
-    uint32_t nMinerConfirmationWindow;
-    BIP9Deployment vDeployments[MAX_VERSION_BITS_DEPLOYMENTS];
+    std::array<BIP9Deployment,MAX_VERSION_BITS_DEPLOYMENTS> vDeployments;
     /** Proof of work parameters */
     uint256 powLimit;
     bool fPowAllowMinDifficultyBlocks;

@@ -3,10 +3,27 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <consensus/params.h>
+#include <deploymentinfo.h>
+#include <kernel/chainparams.h>
 #include <util/check.h>
 #include <versionbits.h>
+#include <versionbits_impl.h>
 
 #include <limits>
+
+using enum ThresholdState;
+
+std::string StateName(ThresholdState state)
+{
+    switch (state) {
+    case DEFINED: return "defined";
+    case STARTED: return "started";
+    case LOCKED_IN: return "locked_in";
+    case ACTIVE: return "active";
+    case FAILED: return "failed";
+    }
+    return "invalid";
+}
 
 static int calculateStartHeight(const CBlockIndex* pindexPrev, ThresholdState state, const int nPeriod, const ThresholdConditionCache& cache) {
     int nStartHeight{std::numeric_limits<int>::max()};
@@ -30,12 +47,12 @@ static int calculateStartHeight(const CBlockIndex* pindexPrev, ThresholdState st
     return nStartHeight;
 }
 
-ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex* pindexPrev, const Consensus::Params& params, ThresholdConditionCache& cache) const
+ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex* pindexPrev, ThresholdConditionCache& cache) const
 {
-    int nPeriod = Period(params);
-    int min_activation_height = MinActivationHeight(params);
-    int64_t nTimeStart = BeginTime(params);
-    int64_t nTimeTimeout = EndTime(params);
+    int nPeriod = Period();
+    int min_activation_height = MinActivationHeight();
+    int64_t nTimeStart = BeginTime();
+    int64_t nTimeTimeout = EndTime();
 
     // Check if this deployment is always active.
     if (nTimeStart == Consensus::BIP9Deployment::ALWAYS_ACTIVE) {
@@ -48,7 +65,7 @@ ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex*
     }
 
     // Read only now: a deployment that is always or never active needs no signal record.
-    int masternodeStartHeight = SignalHeight(pindexPrev, params);
+    int masternodeStartHeight = SignalHeight(pindexPrev);
 
     // A block's state is always the same as that of the first of its period, so it is computed based on a pindexPrev whose height equals a multiple of nPeriod - 1.
     if (pindexPrev != nullptr) {
@@ -63,7 +80,7 @@ ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex*
             cache[pindexPrev] = ThresholdState::DEFINED;
             break;
         }
-        if (pindexPrev->nHeight < params.MinBIP9WarningHeight) {
+        if (pindexPrev->nHeight < MinBIP9WarningHeight()) {
             // Optimization: don't compute below MinBIP9WarningHeight, consider it defined.
             cache[pindexPrev] = ThresholdState::DEFINED;
             break;
@@ -105,9 +122,9 @@ ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex*
                 const CBlockIndex* pindexCount = pindexPrev;
                 int count = 0;
                 int nAttempt = (pindexCount->nHeight - nStartHeight) / nPeriod;
-                int threshold = Threshold(params, nAttempt);
+                int threshold = Threshold(nAttempt);
                 for (int i = 0; count + (nPeriod - i) >= threshold && i < nPeriod; ++i) {
-                    if (Condition(pindexCount, params)) {
+                    if (Condition(pindexCount)) {
                         count++;
                     }
                     pindexCount = pindexCount->pprev;
@@ -139,12 +156,12 @@ ThresholdState AbstractThresholdConditionChecker::GetStateFor(const CBlockIndex*
     return state;
 }
 
-BIP9Stats AbstractThresholdConditionChecker::GetStateStatisticsFor(const CBlockIndex* pindex, const Consensus::Params& params, ThresholdConditionCache& cache, std::vector<bool>* signalling_blocks) const
+BIP9Stats AbstractThresholdConditionChecker::GetStateStatisticsFor(const CBlockIndex* pindex, ThresholdConditionCache& cache, std::vector<bool>* signalling_blocks) const
 {
     BIP9Stats stats = {};
 
-    stats.period = Period(params);
-    stats.threshold = Threshold(params, 0);
+    stats.period = Period();
+    stats.threshold = Threshold(0);
 
     if (pindex == nullptr) return stats;
 
@@ -163,12 +180,12 @@ BIP9Stats AbstractThresholdConditionChecker::GetStateStatisticsFor(const CBlockI
     // dynamic_activation_thresholds_tests; do not align it with blocks_in_period.
     const CBlockIndex* pindexEndOfPrevPeriod = pindex->GetAncestor(pindex->nHeight - ((pindex->nHeight + 1) % stats.period));
     int nAttempt{0};
-    const ThresholdState state = GetStateFor(pindexEndOfPrevPeriod, params, cache);
+    const ThresholdState state = GetStateFor(pindexEndOfPrevPeriod, cache);
     if (state == ThresholdState::STARTED) {
-        int nStartHeight = GetStateSinceHeightFor(pindexEndOfPrevPeriod, params, cache);
+        int nStartHeight = GetStateSinceHeightFor(pindexEndOfPrevPeriod, cache);
         nAttempt = (pindexEndOfPrevPeriod->nHeight + 1 - nStartHeight)/stats.period;
     }
-    stats.threshold = Threshold(params, nAttempt);
+    stats.threshold = Threshold(nAttempt);
 
     // Count from current block to beginning of period
     int elapsed = 0;
@@ -177,7 +194,7 @@ BIP9Stats AbstractThresholdConditionChecker::GetStateStatisticsFor(const CBlockI
     do {
         ++elapsed;
         --blocks_in_period;
-        if (Condition(currentIndex, params)) {
+        if (Condition(currentIndex)) {
             ++count;
             if (signalling_blocks) signalling_blocks->at(blocks_in_period) = true;
         }
@@ -191,21 +208,21 @@ BIP9Stats AbstractThresholdConditionChecker::GetStateStatisticsFor(const CBlockI
     return stats;
 }
 
-int AbstractThresholdConditionChecker::GetStateSinceHeightFor(const CBlockIndex* pindexPrev, const Consensus::Params& params, ThresholdConditionCache& cache) const
+int AbstractThresholdConditionChecker::GetStateSinceHeightFor(const CBlockIndex* pindexPrev, ThresholdConditionCache& cache) const
 {
-    int64_t start_time = BeginTime(params);
+    int64_t start_time = BeginTime();
     if (start_time == Consensus::BIP9Deployment::ALWAYS_ACTIVE || start_time == Consensus::BIP9Deployment::NEVER_ACTIVE) {
         return 0;
     }
 
-    const ThresholdState initialState = GetStateFor(pindexPrev, params, cache);
+    const ThresholdState initialState = GetStateFor(pindexPrev, cache);
 
     // BIP 9 about state DEFINED: "The genesis block is by definition in this state for each deployment."
     if (initialState == ThresholdState::DEFINED) {
         return 0;
     }
 
-    const int nPeriod = Period(params);
+    const int nPeriod = Period();
 
     // A block's state is always the same as that of the first of its period, so it is computed based on a pindexPrev whose height equals a multiple of nPeriod - 1.
     // To ease understanding of the following height calculation, it helps to remember that
@@ -217,7 +234,7 @@ int AbstractThresholdConditionChecker::GetStateSinceHeightFor(const CBlockIndex*
 
     const CBlockIndex* previousPeriodParent = pindexPrev->GetAncestor(pindexPrev->nHeight - nPeriod);
 
-    while (previousPeriodParent != nullptr && GetStateFor(previousPeriodParent, params, cache) == initialState) {
+    while (previousPeriodParent != nullptr && GetStateFor(previousPeriodParent, cache) == initialState) {
         pindexPrev = previousPeriodParent;
         previousPeriodParent = pindexPrev->GetAncestor(pindexPrev->nHeight - nPeriod);
     }
@@ -226,96 +243,97 @@ int AbstractThresholdConditionChecker::GetStateSinceHeightFor(const CBlockIndex*
     return pindexPrev->nHeight + 1;
 }
 
-namespace
+BIP9Info VersionBitsCache::Info(const CBlockIndex& block_index, const Consensus::Params& params, Consensus::DeploymentPos id)
 {
-/**
- * Class to implement versionbits logic.
- */
-class VersionBitsConditionChecker : public AbstractThresholdConditionChecker {
-private:
-    const Consensus::DeploymentPos id;
+    BIP9Info result;
 
-protected:
-    int64_t BeginTime(const Consensus::Params& params) const override { return params.vDeployments[id].nStartTime; }
-    int SignalHeight(const CBlockIndex* const pindexPrev, const Consensus::Params& params) const override {
-        const auto& deployment = params.vDeployments[id];
-        if (!deployment.useEHF) {
-            return 0;
-        }
-        // ehfManager should be initialized before first usage of VersionBitsConditionChecker
-        const auto ehfManagerPtr = AbstractEHFManager::getInstance();
-        const auto signals = ehfManagerPtr->GetSignalsStage(pindexPrev);
-        const auto it = signals.find(deployment.bit);
-        if (it == signals.end()) {
-            return std::numeric_limits<int>::max();
-        }
+    VersionBitsConditionChecker checker(params, id);
 
-        return it->second;
-    }
-    int64_t EndTime(const Consensus::Params& params) const override { return params.vDeployments[id].nTimeout; }
-    int MinActivationHeight(const Consensus::Params& params) const override { return params.vDeployments[id].min_activation_height; }
-    int Period(const Consensus::Params& params) const override { return params.vDeployments[id].nWindowSize ? params.vDeployments[id].nWindowSize : params.nMinerConfirmationWindow; }
-    int Threshold(const Consensus::Params& params, int nAttempt) const override
-    {
-        if (params.vDeployments[id].nThresholdStart == 0) {
-            return params.nRuleChangeActivationThreshold;
+    ThresholdState current_state, next_state;
+
+    LOCK(m_mutex);
+    current_state = checker.GetStateFor(block_index.pprev, m_caches[id]);
+    next_state = checker.GetStateFor(&block_index, m_caches[id]);
+    result.since = checker.GetStateSinceHeightFor(block_index.pprev, m_caches[id]);
+
+    result.current_state = StateName(current_state);
+    result.next_state = StateName(next_state);
+
+    const bool has_signal = (STARTED == current_state || LOCKED_IN == current_state);
+    if (has_signal) {
+        result.stats.emplace(checker.GetStateStatisticsFor(&block_index, m_caches[id], &result.signalling_blocks));
+        if (LOCKED_IN == current_state) {
+            result.stats->threshold = 0;
+            result.stats->possible = false;
         }
-        if (params.vDeployments[id].nThresholdMin == 0 || params.vDeployments[id].nFalloffCoeff == 0) {
-            return params.vDeployments[id].nThresholdStart;
-        }
-        int64_t nThresholdCalc = params.vDeployments[id].nThresholdStart - nAttempt * nAttempt * Period(params) / 100 / params.vDeployments[id].nFalloffCoeff;
-        return std::max(params.vDeployments[id].nThresholdMin, nThresholdCalc);
     }
 
-    bool Condition(const CBlockIndex* pindex, const Consensus::Params& params) const override
-    {
-        return (((pindex->nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) && (pindex->nVersion & Mask(params)) != 0);
+    if (current_state == ACTIVE) {
+        result.active_since = result.since;
+    } else if (next_state == ACTIVE) {
+        result.active_since = block_index.nHeight + 1;
     }
 
-public:
-    explicit VersionBitsConditionChecker(Consensus::DeploymentPos id_) : id(id_) {}
-    uint32_t Mask(const Consensus::Params& params) const { return (uint32_t{1}) << params.vDeployments[id].bit; }
-};
-
-} // namespace
-
-ThresholdState VersionBitsCache::State(const CBlockIndex* pindexPrev, const Consensus::Params& params, Consensus::DeploymentPos pos)
-{
-    LOCK(m_mutex);
-    return VersionBitsConditionChecker(pos).GetStateFor(pindexPrev, params, m_caches[pos]);
+    return result;
 }
 
-BIP9Stats VersionBitsCache::Statistics(const CBlockIndex* pindex, const Consensus::Params& params, Consensus::DeploymentPos pos, std::vector<bool>* signalling_blocks)
+BIP9GBTStatus VersionBitsCache::GBTStatus(const CBlockIndex& block_index, const Consensus::Params& params)
 {
+    BIP9GBTStatus result;
+
     LOCK(m_mutex);
-    return VersionBitsConditionChecker(pos).GetStateStatisticsFor(pindex, params, m_caches[pos], signalling_blocks);
+    for (int i = 0; i < (int)Consensus::MAX_VERSION_BITS_DEPLOYMENTS; i++) {
+        auto pos = static_cast<Consensus::DeploymentPos>(i);
+        VersionBitsConditionChecker checker(params, pos);
+        ThresholdState state = checker.GetStateFor(&block_index, m_caches[pos]);
+        const VBDeploymentInfo& vbdepinfo = VersionBitsDeploymentInfo[pos];
+        BIP9GBTStatus::Info gbtinfo{.bit=params.vDeployments[pos].bit, .mask=checker.Mask(), .gbt_force=vbdepinfo.gbt_force};
+
+        switch (state) {
+        case DEFINED:
+        case FAILED:
+            // Not exposed to GBT
+            break;
+        case STARTED:
+            result.signalling.try_emplace(vbdepinfo.name, gbtinfo);
+            break;
+        case LOCKED_IN:
+            result.locked_in.try_emplace(vbdepinfo.name, gbtinfo);
+            break;
+        case ACTIVE:
+            result.active.try_emplace(vbdepinfo.name, gbtinfo);
+            break;
+        }
+    }
+    return result;
 }
 
-int VersionBitsCache::StateSinceHeight(const CBlockIndex* pindexPrev, const Consensus::Params& params, Consensus::DeploymentPos pos)
+bool VersionBitsCache::IsActiveAfter(const CBlockIndex* pindexPrev, const Consensus::Params& params, Consensus::DeploymentPos pos)
 {
     LOCK(m_mutex);
-    return VersionBitsConditionChecker(pos).GetStateSinceHeightFor(pindexPrev, params, m_caches[pos]);
+    return ThresholdState::ACTIVE == VersionBitsConditionChecker(params, pos).GetStateFor(pindexPrev, m_caches[pos]);
 }
 
-uint32_t VersionBitsCache::Mask(const Consensus::Params& params, Consensus::DeploymentPos pos)
+static int32_t ComputeBlockVersion(const CBlockIndex* pindexPrev, const Consensus::Params& params, std::array<ThresholdConditionCache, Consensus::MAX_VERSION_BITS_DEPLOYMENTS>& caches)
 {
-    return VersionBitsConditionChecker(pos).Mask(params);
+    int32_t nVersion = VERSIONBITS_TOP_BITS;
+
+    for (int i = 0; i < (int)Consensus::MAX_VERSION_BITS_DEPLOYMENTS; i++) {
+        Consensus::DeploymentPos pos = static_cast<Consensus::DeploymentPos>(i);
+        VersionBitsConditionChecker checker(params, pos);
+        ThresholdState state = checker.GetStateFor(pindexPrev, caches[pos]);
+        if (state == ThresholdState::LOCKED_IN || state == ThresholdState::STARTED) {
+            nVersion |= checker.Mask();
+        }
+    }
+
+    return nVersion;
 }
 
 int32_t VersionBitsCache::ComputeBlockVersion(const CBlockIndex* pindexPrev, const Consensus::Params& params)
 {
     LOCK(m_mutex);
-    int32_t nVersion = VERSIONBITS_TOP_BITS;
-
-    for (int i = 0; i < (int)Consensus::MAX_VERSION_BITS_DEPLOYMENTS; i++) {
-        Consensus::DeploymentPos pos = static_cast<Consensus::DeploymentPos>(i);
-        ThresholdState state = VersionBitsConditionChecker(pos).GetStateFor(pindexPrev, params, m_caches[pos]);
-        if (state == ThresholdState::LOCKED_IN || state == ThresholdState::STARTED) {
-            nVersion |= Mask(params, pos);
-        }
-    }
-
-    return nVersion;
+    return ::ComputeBlockVersion(pindexPrev, params, m_caches);
 }
 
 void VersionBitsCache::Clear()
@@ -325,4 +343,60 @@ void VersionBitsCache::Clear()
         m_caches[d].clear();
     }
 }
+
 AbstractEHFManager* AbstractEHFManager::globalInstance{nullptr};
+
+namespace {
+/**
+ * Threshold condition checker that triggers when unknown versionbits are seen on the network.
+ */
+class WarningBitsConditionChecker : public AbstractThresholdConditionChecker
+{
+private:
+    const Consensus::Params& m_params;
+    std::array<ThresholdConditionCache, Consensus::MAX_VERSION_BITS_DEPLOYMENTS>& m_caches;
+    int m_bit;
+    int period{2016};
+    int threshold{1815}; // 90% threshold used in BIP 341
+
+public:
+    explicit WarningBitsConditionChecker(const CChainParams& chainparams, std::array<ThresholdConditionCache, Consensus::MAX_VERSION_BITS_DEPLOYMENTS>& caches, int bit)
+    : m_params{chainparams.GetConsensus()}, m_caches{caches}, m_bit(bit)
+    {
+        if (chainparams.IsTestChain()) {
+            // Not DifficultyAdjustmentInterval(), which is not the signalling period on Dash
+            if (chainparams.GetChainType() == ChainType::REGTEST) period = 144;
+            threshold = period * 3 / 4; // 75% for test nets per BIP9 suggestion
+        }
+    }
+
+    int64_t BeginTime() const override { return 0; }
+    int SignalHeight(const CBlockIndex* const pindexPrev) const override { return 0; }
+    int64_t EndTime() const override { return std::numeric_limits<int64_t>::max(); }
+    int Period() const override { return period; }
+    int Threshold(int nAttempt) const override { return threshold; }
+    int MinBIP9WarningHeight() const override { return m_params.MinBIP9WarningHeight; }
+
+    bool Condition(const CBlockIndex* pindex) const override
+    {
+        return pindex->nHeight >= m_params.MinBIP9WarningHeight &&
+               ((pindex->nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) &&
+               ((pindex->nVersion >> m_bit) & 1) != 0 &&
+               ((::ComputeBlockVersion(pindex->pprev, m_params, m_caches) >> m_bit) & 1) == 0;
+    }
+};
+} // anonymous namespace
+
+std::vector<std::pair<int, bool>> VersionBitsCache::CheckUnknownActivations(const CBlockIndex* pindex, const CChainParams& chainparams)
+{
+    LOCK(m_mutex);
+    std::vector<std::pair<int, bool>> result;
+    for (int bit = 0; bit < VERSIONBITS_NUM_BITS; ++bit) {
+        WarningBitsConditionChecker checker(chainparams, m_caches, bit);
+        ThresholdState state = checker.GetStateFor(pindex, m_warning_caches.at(bit));
+        if (state == ACTIVE || state == LOCKED_IN) {
+            result.emplace_back(bit, state == ACTIVE);
+        }
+    }
+    return result;
+}

@@ -8,30 +8,30 @@
 
 #include <string_view>
 
-const struct VBDeploymentInfo VersionBitsDeploymentInfo[Consensus::MAX_VERSION_BITS_DEPLOYMENTS] = {
-    {
-        /*.name =*/ "testdummy",
-        /*.gbt_force =*/ true,
+const std::array<VBDeploymentInfo,Consensus::MAX_VERSION_BITS_DEPLOYMENTS> VersionBitsDeploymentInfo{
+    VBDeploymentInfo{
+        .name = "testdummy",
+        .gbt_force = true,
     },
-    {
-        /*.name =*/"evo_shares",
-        /*.gbt_force =*/true,
+    VBDeploymentInfo{
+        .name = "evo_shares",
+        .gbt_force = true,
     },
-    {
-        /*.name =*/"relay_fee",
-        /*.gbt_force =*/true,
+    VBDeploymentInfo{
+        .name = "relay_fee",
+        .gbt_force = true,
     },
-    {
-        /*.name =*/"pqai",
-        /*.gbt_force =*/true,
+    VBDeploymentInfo{
+        .name = "pqai",
+        .gbt_force = true,
     },
-    {
-        /*.name =*/"pqai2",
-        /*.gbt_force =*/true,
+    VBDeploymentInfo{
+        .name = "pqai2",
+        .gbt_force = true,
     },
-    {
-        /*.name =*/"ecdsa_freeze",
-        /*.gbt_force =*/true,
+    VBDeploymentInfo{
+        .name = "ecdsa_freeze",
+        .gbt_force = true,
     },
 };
 
