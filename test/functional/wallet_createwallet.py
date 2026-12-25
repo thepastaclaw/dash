@@ -48,6 +48,10 @@ class CreateWalletTest(BitcoinTestFramework):
         assert_raises_rpc_error(-4, "Error: This wallet has no available keys", w1.getnewaddress)
         assert_raises_rpc_error(-4, "Error: This wallet has no available keys", w1.getrawchangeaddress)
         w1.importpubkey(w0.getaddressinfo(address1)['pubkey'])
+        expected_flags = ["last_hardened_xpub_cached", "disable_private_keys"]
+        if self.options.descriptors:
+            expected_flags.append("descriptor_wallet")
+        assert_equal(sorted(w1.getwalletinfo()["flags"]), sorted(expected_flags))
 
         self.log.info('Test that private keys cannot be imported')
         privkey, pubkey = generate_keypair(wif=True)
