@@ -205,6 +205,8 @@ target_raw_data_sources(test_bitcoin NAMESPACE test::data
   data/bls_reference_vectors.txt
 )
 
+add_windows_application_manifest(test_bitcoin)
+
 target_link_libraries(test_bitcoin
   core_interface
   test_util
