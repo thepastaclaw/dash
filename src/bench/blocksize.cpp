@@ -22,6 +22,7 @@
 #include <serialize.h>
 #include <sync.h>
 #include <test/util/setup_common.h>
+#include <test/util/transaction_utils.h>
 #include <uint256.h>
 #include <validation.h>
 
