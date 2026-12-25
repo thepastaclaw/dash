@@ -72,9 +72,9 @@ struct AdaptiveBlockSizeSetup : public TestChainSetup {
     explicit AdaptiveBlockSizeSetup(const char* pqai = "-vbparams=pqai:1598888070:9999999999:150:1:1:1:5:0") :
         TestChainSetup{124,
                        ChainType::REGTEST,
-                       {"-dip3params=109:120", "-testactivationheight=v19@130", "-testactivationheight=v20@130",
-                        "-testactivationheight=mn_rr@141", "-testactivationheight=v24@140", pqai,
-                        "-adaptiveblocksizeparams=8000000:20:20"}},
+                       {.extra_args = {"-dip3params=109:120", "-testactivationheight=v19@130", "-testactivationheight=v20@130",
+                                       "-testactivationheight=mn_rr@141", "-testactivationheight=v24@140", pqai,
+                                       "-adaptiveblocksizeparams=8000000:20:20"}}},
         m_script{GetScriptForRawPubKey(coinbaseKey.GetPubKey())},
         m_params{m_node.chainman->GetConsensus().adaptive_blocksize}
     {

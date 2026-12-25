@@ -34,7 +34,7 @@ void initialize_process_messages()
 {
     static const auto testing_setup = MakeNoLogFileContext<const TestingSetup>(
             /*chain_type=*/ChainType::REGTEST,
-            /*extra_args=*/{"-txreconciliation"});
+            {.extra_args = {"-txreconciliation"}});
     g_setup = testing_setup.get();
     Assert(g_setup->m_node.mn_metaman->LoadCache(/*load_cache=*/false));
     for (int i = 0; i < 2 * COINBASE_MATURITY; i++) {

@@ -317,10 +317,12 @@ struct SnapshotTestSetup : TestChain100Setup {
     explicit SnapshotTestSetup(const std::vector<const char*>& extra_args = {}) :
         TestChain100Setup{
                               ChainType::REGTEST,
-                              extra_args,
-                              /*coins_db_in_memory=*/false,
-                              /*block_tree_db_in_memory=*/false,
-                              /*dash_dbs_in_memory=*/false,
+                              {
+                                  .extra_args = extra_args,
+                                  .coins_db_in_memory = false,
+                                  .block_tree_db_in_memory = false,
+                                  .dash_dbs_in_memory = false,
+                              },
                           }
     {
     }

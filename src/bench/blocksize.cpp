@@ -57,8 +57,8 @@ enum class Run {
 constexpr int SEEN_VALIDATIONS{5};
 
 struct PaymentChainSetup : public TestChainSetup {
-    PaymentChainSetup(ChainType chain_type, const std::vector<const char*>& extra_args) :
-        TestChainSetup{124, chain_type, extra_args}
+    PaymentChainSetup(ChainType chain_type, const TestOpts& opts) :
+        TestChainSetup{124, chain_type, opts}
     {
     }
 };
@@ -71,11 +71,12 @@ struct PaymentChainSetup : public TestChainSetup {
 void ValidatePaymentBlock(benchmark::Bench& bench, size_t block_size, Run run)
 {
     const auto setup{MakeNoLogFileContext<PaymentChainSetup>(
-        ChainType::REGTEST, {"-dip3params=109:120", "-testactivationheight=v19@130", "-testactivationheight=v20@130",
-                             "-testactivationheight=mn_rr@141", "-testactivationheight=v24@140",
-                             "-vbparams=pqai:1598888070:9999999999:150:1:1:1:5:0", "-adaptiveblocksizeparams=8000000:1:1",
-                             // The consistency check after every accepted transaction would be most of SETUP_SEEN
-                             "-checkmempool=0"})};
+        ChainType::REGTEST,
+        {.extra_args = {"-dip3params=109:120", "-testactivationheight=v19@130", "-testactivationheight=v20@130",
+                        "-testactivationheight=mn_rr@141", "-testactivationheight=v24@140",
+                        "-vbparams=pqai:1598888070:9999999999:150:1:1:1:5:0", "-adaptiveblocksizeparams=8000000:1:1",
+                        // The consistency check after every accepted transaction would be most of SETUP_SEEN
+                        "-checkmempool=0"}})};
     ChainstateManager& chainman{*setup->m_node.chainman};
     Chainstate& chainstate{chainman.ActiveChainstate()};
     const CScript coinbase_script{GetScriptForRawPubKey(setup->coinbaseKey.GetPubKey())};

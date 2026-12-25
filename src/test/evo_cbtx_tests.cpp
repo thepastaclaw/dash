@@ -162,7 +162,7 @@ const CBlockIndex* GenesisIndex(const node::NodeContext& node)
 // at a low height without a long fake chain.
 struct Dip3ActiveSetup : public RegTestingSetup {
     Dip3ActiveSetup() :
-        RegTestingSetup({"-dip3params=1:1"})
+        RegTestingSetup({.extra_args = {"-dip3params=1:1"}})
     {
     }
 };
@@ -170,7 +170,7 @@ struct Dip3ActiveSetup : public RegTestingSetup {
 // DIP0008 at a height above the first blocks, and v24 active without v20
 struct QuorumRootAtSixSetup : public RegTestingSetup {
     QuorumRootAtSixSetup() :
-        RegTestingSetup({"-testactivationheight=dip0008@6", "-testactivationheight=v24@1"})
+        RegTestingSetup({.extra_args = {"-testactivationheight=dip0008@6", "-testactivationheight=v24@1"}})
     {
     }
 };
