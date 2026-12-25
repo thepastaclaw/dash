@@ -7,10 +7,8 @@ option instead, which now uses a built-in PCP or NAT-PMP implementation dependin
 Updated settings
 ------
 
-- `-upnp` is ignored with a warning. If `-natpmp` is not set, the `-upnp` value is used for `-natpmp`.
-  The GUI's former "Map port using UPnP" option is migrated to `natpmp` on startup, whether it is
-  stored as an `upnp` entry in `settings.json` or, from releases before v23.1.0, in the GUI's own
-  settings.
+- The GUI's former "Map port using UPnP" option is migrated to `natpmp` on startup if it is stored in
+  the GUI's own settings, from releases before v23.1.0. An `upnp` entry in `settings.json` is ignored.
 
 Build system
 ------------
