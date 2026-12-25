@@ -1,4 +1,4 @@
-// Copyright (c) 2017-2022 The Bitcoin Core developers
+// Copyright (c) 2017-present The Bitcoin Core developers
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
@@ -29,6 +29,9 @@ class Chainstate;
 namespace node {
 class BlockManager;
 } // namespace node
+namespace util {
+template <unsigned int num_params> struct ConstevalFormatString;
+} // namespace util
 
 struct IndexSummary {
     std::string name;
@@ -119,7 +122,7 @@ private:
     virtual bool IgnoresEntriesOffActiveChain() const { return false; }
 
     template <typename... Args>
-    void FatalErrorf(const char* fmt, const Args&... args);
+    void FatalErrorf(util::ConstevalFormatString<sizeof...(Args)> fmt, const Args&... args);
 
 protected:
     std::unique_ptr<interfaces::Chain> m_chain;
