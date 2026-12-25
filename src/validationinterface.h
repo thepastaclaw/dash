@@ -81,7 +81,7 @@ protected:
     /**
      * Notifies listeners any time the block chain tip changes, synchronously.
      */
-    virtual void ActiveTipChange(const CBlockIndex* new_tip, bool is_ibd) {};
+    virtual void ActiveTipChange(const CBlockIndex& new_tip, bool is_ibd) {};
     /**
      * Force UpdatedBlockTip to initialize block-tip-dependent state at
      * startup (e.g. nCachedBlockHeight for DS/MN payments/budgets,
@@ -268,7 +268,7 @@ public:
     void AcceptedBlockHeader(const CBlockIndex *pindexNew);
     void NotifyHeaderTip(const CBlockIndex *pindexNew, bool fInitialDownload);
     void UpdatedBlockTip(const CBlockIndex *, const CBlockIndex *, bool fInitialDownload);
-    void ActiveTipChange(const CBlockIndex*, bool);
+    void ActiveTipChange(const CBlockIndex&, bool);
     void InitializeCurrentBlockTip(const CBlockIndex* tip, bool ibd);
     void InitializeSnapshotTip(const CBlockIndex* tip, bool ibd);
     void SynchronousUpdatedBlockTip(const CBlockIndex *, const CBlockIndex *, bool fInitialDownload);
