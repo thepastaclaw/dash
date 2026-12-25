@@ -1301,12 +1301,12 @@ static bool IsLimitedPeer(const Peer& peer)
 }
 
 /** Get maximum number of headers that can be included in one batch */
-static uint16_t GetHeadersLimit(const CNode& pfrom, bool compressed)
+static uint32_t GetHeadersLimit(const PeerManager::Options& opts, const CNode& pfrom, bool compressed)
 {
     if (pfrom.GetCommonVersion() >= INCREASE_MAX_HEADERS2_VERSION && compressed) {
         return MAX_HEADERS_COMPRESSED_RESULT;
     }
-    return MAX_HEADERS_UNCOMPRESSED_RESULT;
+    return opts.max_headers_result;
 }
 
 // Returns true when peer is a verified masternode that has opted in to receive recsigs.
@@ -3603,7 +3603,7 @@ void PeerManagerImpl::ProcessHeadersMessage(CNode& pfrom, Peer& peer,
     // Consider fetching more headers.
     const bool uses_compressed = UsesCompressedHeaders(peer);
     const std::string msg_type = uses_compressed ? NetMsgType::GETHEADERS2 : NetMsgType::GETHEADERS;
-    if (nCount == GetHeadersLimit(pfrom, uses_compressed)) {
+    if (nCount == GetHeadersLimit(m_opts, pfrom, uses_compressed)) {
         // Headers message had its maximum size; the peer may have more headers.
         if (MaybeSendGetHeaders(pfrom, msg_type, GetLocator(pindexLast), peer)) {
             LogPrint(BCLog::NET, "more %s (%d) to end to peer=%d (startheight:%d)\n",
@@ -3611,7 +3611,7 @@ void PeerManagerImpl::ProcessHeadersMessage(CNode& pfrom, Peer& peer,
         }
     }
 
-    UpdatePeerStateForReceivedHeaders(pfrom, peer, *pindexLast, received_new_header, nCount == GetHeadersLimit(pfrom, uses_compressed));
+    UpdatePeerStateForReceivedHeaders(pfrom, peer, *pindexLast, received_new_header, nCount == GetHeadersLimit(m_opts, pfrom, uses_compressed));
 
     // Consider immediately downloading blocks.
     HeadersDirectFetchBlocks(pfrom, peer, *pindexLast);
@@ -5118,8 +5118,8 @@ void PeerManagerImpl::ProcessMessage(CNode& pfrom, const std::string& msg_type, 
                 pindex = m_chainman.ActiveChain().Next(pindex);
         }
 
-        const auto send_headers = [this /* for m_connman */, &hashStop, &pindex, &nodestate, &pfrom](auto msg_type_internal, auto& v_headers, auto callback) EXCLUSIVE_LOCKS_REQUIRED(cs_main) {
-            int nLimit = GetHeadersLimit(pfrom, msg_type_internal == NetMsgType::HEADERS2);
+        const auto send_headers = [this /* for m_connman and m_opts */, &hashStop, &pindex, &nodestate, &pfrom](auto msg_type_internal, auto& v_headers, auto callback) EXCLUSIVE_LOCKS_REQUIRED(cs_main) {
+            int nLimit = GetHeadersLimit(m_opts, pfrom, msg_type_internal == NetMsgType::HEADERS2);
             for (; pindex; pindex = m_chainman.ActiveChain().Next(pindex)) {
                 v_headers.emplace_back(callback(pindex));
 
@@ -5608,7 +5608,7 @@ void PeerManagerImpl::ProcessMessage(CNode& pfrom, const std::string& msg_type, 
 
         // Bypass the normal CBlock deserialization, as we don't want to risk deserializing 2000 full blocks.
         unsigned int nCount = ReadCompactSize(vRecv);
-        if (nCount > GetHeadersLimit(pfrom, msg_type == NetMsgType::HEADERS2)) {
+        if (nCount > GetHeadersLimit(m_opts, pfrom, msg_type == NetMsgType::HEADERS2)) {
             Misbehaving(*peer, 20, strprintf("headers message size = %u", nCount));
             return;
         }
