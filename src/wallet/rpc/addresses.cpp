@@ -266,7 +266,8 @@ RPCHelpMan addmultisigaddress()
 RPCHelpMan keypoolrefill()
 {
     return RPCHelpMan{"keypoolrefill",
-        "\nFills the keypool."+
+        "Refills each active keypool in the wallet up to the specified number of new keys.\n"
+        "By default, descriptor wallets have 2 active ranged descriptors (external and internal), each with " + ToString(DEFAULT_KEYPOOL_SIZE) + " entries.\n" +
                 HELP_REQUIRING_PASSPHRASE,
         {
             {"newsize", RPCArg::Type::NUM, RPCArg::DefaultHint{strprintf("%u, or as set by -keypool", DEFAULT_KEYPOOL_SIZE)}, "The new keypool size"},
