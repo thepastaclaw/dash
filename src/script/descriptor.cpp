@@ -196,8 +196,10 @@ public:
     /** Derive a private key, if private data is available in arg. */
     virtual bool GetPrivKey(int pos, const SigningProvider& arg, CKey& key) const = 0;
 
-    /** Return this key expression's root extended public key, if any. */
-    virtual bool GetRootExtPubKey(CExtPubKey& key) const { return false; }
+    /** Return the non-extended public key for this PubkeyProvider, if it has one. */
+    virtual std::optional<CPubKey> GetRootPubKey() const = 0;
+    /** Return the extended public key for this PubkeyProvider, if it has one. */
+    virtual std::optional<CExtPubKey> GetRootExtPubKey() const = 0;
 
     /** Return this key expression's root extended private key, if available. */
     virtual bool GetRootExtKey(const SigningProvider& arg, CExtKey& key) const { return false; }
@@ -252,9 +254,13 @@ public:
     {
         return m_provider->GetPrivKey(pos, arg, key);
     }
-    bool GetRootExtPubKey(CExtPubKey& key) const override
+    std::optional<CPubKey> GetRootPubKey() const override
     {
-        return m_provider->GetRootExtPubKey(key);
+        return m_provider->GetRootPubKey();
+    }
+    std::optional<CExtPubKey> GetRootExtPubKey() const override
+    {
+        return m_provider->GetRootExtPubKey();
     }
     bool GetRootExtKey(const SigningProvider& arg, CExtKey& key) const override
     {
@@ -295,6 +301,14 @@ public:
     bool GetPrivKey(int pos, const SigningProvider& arg, CKey& key) const override
     {
         return arg.GetKey(m_pubkey.GetID(), key);
+    }
+    std::optional<CPubKey> GetRootPubKey() const override
+    {
+        return m_pubkey;
+    }
+    std::optional<CExtPubKey> GetRootExtPubKey() const override
+    {
+        return std::nullopt;
     }
 };
 
@@ -510,10 +524,13 @@ public:
         key = extkey.key;
         return true;
     }
-    bool GetRootExtPubKey(CExtPubKey& key) const override
+    std::optional<CPubKey> GetRootPubKey() const override
     {
-        key = m_root_extkey;
-        return true;
+        return std::nullopt;
+    }
+    std::optional<CExtPubKey> GetRootExtPubKey() const override
+    {
+        return m_root_extkey;
     }
     bool GetRootExtKey(const SigningProvider& arg, CExtKey& key) const override
     {
@@ -631,7 +648,9 @@ public:
     bool GetRootExtPubKey(CExtPubKey& out) const final
     {
         if (m_pubkey_args.size() == 1 && m_subdescriptor_args.empty()) {
-            return m_pubkey_args.front()->GetRootExtPubKey(out);
+            const std::optional<CExtPubKey> ext_pub = m_pubkey_args.front()->GetRootExtPubKey();
+            if (ext_pub) out = *ext_pub;
+            return ext_pub.has_value();
         }
         if (m_pubkey_args.empty() && m_subdescriptor_args.size() == 1) {
             return m_subdescriptor_args.front()->GetRootExtPubKey(out);
@@ -730,6 +749,19 @@ public:
     std::optional<int64_t> MaxSatisfactionWeight(bool) const override { return {}; }
 
     std::optional<int64_t> MaxSatisfactionElems() const override { return {}; }
+
+    void GetPubKeys(std::set<CPubKey>& pubkeys, std::set<CExtPubKey>& ext_pubs) const override
+    {
+        for (const auto& p : m_pubkey_args) {
+            std::optional<CPubKey> pub = p->GetRootPubKey();
+            if (pub) pubkeys.insert(*pub);
+            std::optional<CExtPubKey> ext_pub = p->GetRootExtPubKey();
+            if (ext_pub) ext_pubs.insert(*ext_pub);
+        }
+        for (const auto& arg : m_subdescriptor_args) {
+            arg->GetPubKeys(pubkeys, ext_pubs);
+        }
+    }
 };
 
 /** A parsed addr(A) descriptor. */
