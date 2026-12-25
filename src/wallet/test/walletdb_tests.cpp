@@ -251,8 +251,8 @@ BOOST_AUTO_TEST_CASE(walletdb_descriptor_mnemonic_consistency)
         FlatSigningProvider provider;
         std::string error;
         auto parsed{Parse("pkh(" + HexStr(pubkey) + ")", provider, error, false)};
-        BOOST_REQUIRE_MESSAGE(parsed, error);
-        WalletDescriptor descriptor(std::move(parsed), 0, 0, 1, 0);
+        BOOST_REQUIRE_MESSAGE(!parsed.empty(), error);
+        WalletDescriptor descriptor(std::move(parsed.at(0)), 0, 0, 1, 0);
         {
             WalletBatch batch(wallet.GetDatabase());
             BOOST_REQUIRE(batch.WriteWalletFlags(WALLET_FLAG_DESCRIPTORS));

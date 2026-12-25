@@ -261,10 +261,10 @@ void ProviderTransactionTests::providerTransactionHistory()
 
         FlatSigningProvider provider;
         std::string descriptor_error;
-        std::unique_ptr<Descriptor> descriptor{Parse("combo(" + EncodeSecret(test.coinbaseKey) + ")", provider,
-                                                     descriptor_error, /*require_checksum=*/false)};
-        QVERIFY(descriptor != nullptr);
-        WalletDescriptor wallet_descriptor{std::move(descriptor), 0, 0, 1, 1};
+        auto descriptors{Parse("combo(" + EncodeSecret(test.coinbaseKey) + ")", provider,
+                               descriptor_error, /*require_checksum=*/false)};
+        QVERIFY(!descriptors.empty());
+        WalletDescriptor wallet_descriptor{std::move(descriptors.at(0)), 0, 0, 1, 1};
         QVERIFY(wallet->AddWalletDescriptor(wallet_descriptor, provider, "", /*internal=*/false));
 
         const CBlockIndex* const tip{

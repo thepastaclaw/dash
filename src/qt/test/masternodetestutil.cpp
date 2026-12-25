@@ -107,10 +107,10 @@ std::shared_ptr<CWallet> MakeWallet(interfaces::Node& node, WalletContext& conte
         if (options.key != nullptr) {
             FlatSigningProvider provider;
             std::string error;
-            std::unique_ptr<Descriptor> descriptor{
+            auto descriptors{
                 Parse("combo(" + EncodeSecret(*options.key) + ")", provider, error, /*require_checksum=*/false)};
-            if (!descriptor) return nullptr;
-            WalletDescriptor wallet_descriptor(std::move(descriptor), 0, 0, 1, 1);
+            if (descriptors.empty()) return nullptr;
+            WalletDescriptor wallet_descriptor(std::move(descriptors.at(0)), 0, 0, 1, 1);
             if (!wallet->AddWalletDescriptor(wallet_descriptor, provider, "", false)) return nullptr;
             if (options.setup != nullptr) {
                 wallet->SetAddressBook(PKHash(options.key->GetPubKey()), "", wallet::AddressPurpose::RECEIVE);
