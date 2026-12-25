@@ -438,7 +438,7 @@ the undefined behavior or corruption that continuing would cause.
   let an `Assume` be the thing that kills a production node. The expression is
   always evaluated, in every build; failures abort only where
   `-DABORT_ON_FAILED_ASSUME` is defined (`CMAKE_BUILD_TYPE=Debug` builds) or
-  `g_fuzzing` is set (the fuzz binary, in any build), i.e. in CI's
+  `G_FUZZING` is true (`BUILD_FOR_FUZZING=ON` builds), i.e. in CI's
   `linux64_multiprocess` and fuzz jobs — and are silent in
   release. That coverage is partial: an invariant you actually care about also
   needs a test, and code downstream must still cope with the violated case.

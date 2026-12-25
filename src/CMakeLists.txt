@@ -112,8 +112,9 @@ target_link_libraries(bitcoin_consensus
 # without the optimised SHA-256 backends. This has to stay below add_subdirectory(crypto), which is
 # what sets crypto_base_sources and crypto_sph_sources in this scope.
 if(BUILD_CONSENSUS_LIB)
-  # These use Assume(), which needs g_fuzzing from util/check.cpp. Nothing in the
-  # public library calls them, so leave them out rather than link bitcoin_util.
+  # These use Assume(), which needs assertion_fail() from util/check.cpp in Debug
+  # builds. Nothing in the public library calls them, so leave them out rather
+  # than link bitcoin_util.
   set(dashconsensus_sources ${consensus_sources})
   list(REMOVE_ITEM dashconsensus_sources
     consensus/blocksize.cpp
