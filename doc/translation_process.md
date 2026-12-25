@@ -19,7 +19,7 @@ We use automated scripts to help extract translations in both Qt, and non-Qt sou
 To automatically regenerate the `dash_en.ts` file, configure a GUI build and
 run the following commands from the source root:
 ```sh
-cmake -B build -DBUILD_GUI=ON
+cmake -B build -DWITH_BDB=ON -DBUILD_GUI=ON
 cmake --build build --target translate
 ```
 

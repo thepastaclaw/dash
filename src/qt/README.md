@@ -100,7 +100,7 @@ sudo apt-get install qtcreator
 #### Setup Qt Creator
 
 1. Make sure you've installed all dependencies specified in your systems build instructions
-2. Follow the compile instructions for your system, configure with `cmake -B build -DBUILD_GUI=ON -DCMAKE_BUILD_TYPE=Debug`
+2. Follow the compile instructions for your system, adding the `-DBUILD_GUI=ON` and `-DCMAKE_BUILD_TYPE=Debug` build flags
 3. Start Qt Creator and open the top-level `CMakeLists.txt` using `File` -> `Open File or Project...`
 4. Select a kit with the compiler and debugger you intend to use
 5. Set the build directory to the `build` directory configured above
