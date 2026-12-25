@@ -1401,7 +1401,7 @@ BOOST_FIXTURE_TEST_CASE(chainstatemanager_reconsider_block_candidates, SnapshotT
 
         background_chainstate->ResetBlockFailureFlags(fork_index);
 
-        BOOST_CHECK(fork_index->IsValid());
+        BOOST_CHECK(fork_index->IsValid(BLOCK_VALID_TRANSACTIONS));
         BOOST_CHECK_EQUAL(background_chainstate->setBlockIndexCandidates.count(fork_index), 0);
         BOOST_CHECK_EQUAL(snapshot_chainstate->setBlockIndexCandidates.count(fork_index), 1);
         for (const CBlockIndex* candidate : background_chainstate->setBlockIndexCandidates) {

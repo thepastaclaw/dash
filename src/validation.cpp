@@ -4703,7 +4703,7 @@ void Chainstate::EnforceBlock(BlockValidationState& state, const CBlockIndex *pi
         pindex_walk = pindex_walk->pprev;
     }
     // In case blocks from the enforced chain are invalid at the moment, reconsider them.
-    if (!pindex->IsValid()) {
+    if (!pindex->IsValid(BLOCK_VALID_TRANSACTIONS)) {
         ResetBlockFailureFlags(m_blockman.LookupBlockIndex(pindex->GetBlockHash()));
     }
 }
@@ -4846,13 +4846,13 @@ void Chainstate::ResetBlockFailureFlags(CBlockIndex *pindex, bool ignore_chainlo
     // CheckBlockIndex invariants require.
     std::vector<CBlockIndex*> reconsidered_blocks;
 
-    // Remove the invalidity flag from this block and all its descendants.
+    // Dash: ignore_chainlocks lifts ChainLock conflicts along with the invalidity flag
+    const uint32_t reset_flags{ignore_chainlocks ? BLOCK_FAILED_MASK | BLOCK_CONFLICT_CHAINLOCK : BLOCK_FAILED_MASK};
+
+    // Remove the invalidity flag from this block and all its descendants and ancestors.
     for (auto& [_, block_index] : m_blockman.m_block_index) {
-        if (!block_index.IsValid() && block_index.GetAncestor(nHeight) == pindex) {
-            block_index.nStatus &= ~BLOCK_FAILED_MASK;
-            if (ignore_chainlocks) {
-                block_index.nStatus &= ~BLOCK_CONFLICT_CHAINLOCK;
-            }
+        if ((block_index.nStatus & reset_flags) && (block_index.GetAncestor(nHeight) == pindex || pindex->GetAncestor(block_index.nHeight) == &block_index)) {
+            block_index.nStatus &= ~reset_flags;
             m_blockman.m_dirty_blockindex.insert(&block_index);
             reconsidered_blocks.push_back(&block_index);
             if (&block_index == m_chainman.m_best_invalid) {
@@ -4863,32 +4863,17 @@ void Chainstate::ResetBlockFailureFlags(CBlockIndex *pindex, bool ignore_chainlo
         }
     }
 
-    // Remove the invalidity flag from all ancestors too.
-    while (pindex != nullptr) {
-        if (pindex->nStatus & (BLOCK_FAILED_MASK | BLOCK_CONFLICT_CHAINLOCK)) {
-            pindex->nStatus &= ~BLOCK_FAILED_MASK;
-            if (ignore_chainlocks) {
-                pindex->nStatus &= ~BLOCK_CONFLICT_CHAINLOCK;
-            }
-            m_blockman.m_dirty_blockindex.insert(pindex);
-            reconsidered_blocks.push_back(pindex);
-            if (pindex == m_chainman.m_best_invalid) {
-                // Reset invalid block marker if it was pointing to one of those.
-                m_chainman.m_best_invalid = nullptr;
-            }
-            m_chainman.m_failed_blocks.erase(pindex);
-            // Mark all nearest BLOCK_FAILED_CHILD descendants (if any) as BLOCK_FAILED_VALID
-            auto itp = m_blockman.m_prev_block_index.equal_range(pindex->GetBlockHash());
-            for (auto jt = itp.first; jt != itp.second; ++jt) {
-                if (jt->second->nStatus & BLOCK_FAILED_CHILD) {
-                    jt->second->nStatus |= BLOCK_FAILED_VALID;
-                    m_chainman.m_failed_blocks.insert(jt->second);
-                    m_blockman.m_dirty_blockindex.insert(jt->second);
-                    setBlockIndexCandidates.erase(jt->second);
-                }
+    // Mark all nearest BLOCK_FAILED_CHILD descendants (if any) as BLOCK_FAILED_VALID
+    for (const CBlockIndex* reconsidered : reconsidered_blocks) {
+        auto itp = m_blockman.m_prev_block_index.equal_range(reconsidered->GetBlockHash());
+        for (auto jt = itp.first; jt != itp.second; ++jt) {
+            if (jt->second->nStatus & BLOCK_FAILED_CHILD) {
+                jt->second->nStatus |= BLOCK_FAILED_VALID;
+                m_chainman.m_failed_blocks.insert(jt->second);
+                m_blockman.m_dirty_blockindex.insert(jt->second);
+                setBlockIndexCandidates.erase(jt->second);
             }
         }
-        pindex = pindex->pprev;
     }
 
     // Failure flags and m_best_invalid are shared by all chainstates, so
