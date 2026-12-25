@@ -22,7 +22,6 @@
 #include <undo.h>
 #include <util/chaintype.h>
 #include <util/fs.h>
-#include <util/fs_helpers.h>
 #include <util/zstd.h>
 #include <validation.h>
 
@@ -50,7 +49,7 @@ static uint32_t ReadSizeField(const BlockManager& blockman, const FlatFilePos& p
 static uint32_t ReadUndoSizeField(const fs::path& blocks_dir, const FlatFilePos& pos)
 {
     AutoFile file{fsbridge::fopen(blocks_dir / fs::PathFromString(strprintf("rev%05u.dat", pos.nFile)), "rb")};
-    BOOST_REQUIRE_EQUAL(FileSeek64(file.Get(), pos.nPos - sizeof(uint32_t), SEEK_SET), 0);
+    file.seek(pos.nPos - sizeof(uint32_t), SEEK_SET);
     uint32_t size_field;
     file >> size_field;
     return size_field;
@@ -166,7 +165,7 @@ BOOST_AUTO_TEST_CASE(blockmanager_compressed_record)
     {
         AutoFile file{plain_blockman.OpenBlockFile(legacy_pos)};
         file << params->MessageStart() << serialized_size;
-        legacy_pos.nPos = FileTell64(file.Get());
+        legacy_pos.nPos = file.tell();
         file << block;
     }
     BOOST_CHECK(plain_blockman.ReadBlockFromDisk(read_block, legacy_pos) == block.GetHash());
@@ -246,12 +245,12 @@ BOOST_AUTO_TEST_CASE(blockmanager_compressed_undo_record)
     CBlockIndex trailing_index{params->GenesisBlock()};
     {
         AutoFile file{fsbridge::fopen(blocks_dir / "rev00000.dat", "rb+")};
-        BOOST_REQUIRE_EQUAL(FileSeek64(file.Get(), blockman.GetBlockFileInfo(0)->nUndoSize, SEEK_SET), 0);
+        file.seek(blockman.GetBlockFileInfo(0)->nUndoSize, SEEK_SET);
         file << params->MessageStart() << (static_cast<uint32_t>(payload.size()) | BLOCK_RECORD_COMPRESSED);
         LOCK(::cs_main);
         trailing_index.pprev = &prev;
         trailing_index.nFile = 0;
-        trailing_index.nUndoPos = FileTell64(file.Get());
+        trailing_index.nUndoPos = file.tell();
         trailing_index.nStatus |= BLOCK_HAVE_UNDO;
         file.write(payload);
         file << hasher.GetHash();

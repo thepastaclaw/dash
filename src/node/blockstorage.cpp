@@ -1043,7 +1043,7 @@ bool BlockManager::UndoWriteToDisk(const CBlockUndo& blockundo, const std::optio
     fileout << GetParams().MessageStart() << size_field;
 
     // Write undo data
-    const int64_t fileOutPos{FileTell64(fileout.Get())};
+    const int64_t fileOutPos{fileout.tell()};
     if (fileOutPos < 0) {
         LogError("%s: ftell failed\n", __func__);
         return false;
@@ -1087,9 +1087,7 @@ bool BlockManager::UndoReadFromDisk(CBlockUndo& blockundo, const CBlockIndex& in
         verifier << index.pprev->GetBlockHash();
         verifier >> blockundo;
         // the decompressor may stop before the end of the frame, the checksum follows the stored payload
-        if (compressed && FileSeek64(filein.Get(), pos.nPos + payload_size, SEEK_SET) != 0) {
-            throw std::ios_base::failure("fseek to undo checksum failed");
-        }
+        if (compressed) filein.seek(pos.nPos + payload_size, SEEK_SET);
         filein >> hashChecksum;
         computed = verifier.GetHash();
     } catch (const std::exception& e) {
@@ -1359,7 +1357,7 @@ bool BlockManager::WriteBlockToDisk(Span<const std::byte> payload, uint32_t size
     fileout << GetParams().MessageStart() << size_field;
 
     // Write block
-    const int64_t fileOutPos{FileTell64(fileout.Get())};
+    const int64_t fileOutPos{fileout.tell()};
     if (fileOutPos < 0) {
         LogError("%s: ftell failed\n", __func__);
         return false;
