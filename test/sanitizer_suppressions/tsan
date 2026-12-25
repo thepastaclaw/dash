@@ -29,7 +29,7 @@ deadlock:sync_tests::potential_deadlock_detected
 # fRPCRunning race
 race:InterruptRPC
 
-# Wildcard for all gui tests, should be replaced with non-wildcard suppressions
+# Wildcard for all gui tests
 race:src/qt/test/*
 deadlock:src/qt/test/*
 
