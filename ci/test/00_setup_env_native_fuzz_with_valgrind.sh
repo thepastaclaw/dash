@@ -21,6 +21,6 @@ export BITCOIN_CONFIG="\
  -DCMAKE_C_COMPILER=clang-19 \
  -DCMAKE_CXX_COMPILER=clang++-19 \
  -DCMAKE_C_FLAGS='-gdwarf-4' \
- -DCMAKE_CXX_FLAGS='-gdwarf-4' \
+ -DCMAKE_CXX_FLAGS='-gdwarf-4 -Wno-error=array-bounds' \
 "
 export CCACHE_MAXSIZE=200M
