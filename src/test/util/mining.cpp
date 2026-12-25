@@ -18,6 +18,8 @@
 #include <validationinterface.h>
 #include <versionbits.h>
 
+#include <memory>
+
 using node::BlockAssembler;
 using node::NodeContext;
 
@@ -98,7 +100,7 @@ std::shared_ptr<CBlock> PrepareBlock(const NodeContext& node, const CScript& coi
     return PrepareBlock(node, coinbase_scriptPubKey, assembler_options);
 }
 
-void BlockValidationStateCatcher::BlockChecked(const CBlock& block, const uint256& hash, const BlockValidationState& state)
+void BlockValidationStateCatcher::BlockChecked(const std::shared_ptr<const CBlock>& block, const uint256& hash, const BlockValidationState& state)
 {
     if (hash != m_hash) return;
     m_state = state;

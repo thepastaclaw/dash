@@ -162,7 +162,7 @@ public:
     std::optional<BlockValidationState> state{};
 
 protected:
-    void BlockChecked(const CBlock& block, const uint256& hash, const BlockValidationState& checked) override
+    void BlockChecked(const std::shared_ptr<const CBlock>& block, const uint256& hash, const BlockValidationState& checked) override
     {
         if (hash == m_hash) state = checked;
     }

@@ -12,11 +12,12 @@
 #include <validationinterface.h>
 
 #include <atomic>
+#include <memory>
 
 BOOST_FIXTURE_TEST_SUITE(validationinterface_tests, ChainTestingSetup)
 
 struct TestSubscriberNoop final : public CValidationInterface {
-    void BlockChecked(const CBlock&, const uint256&, const BlockValidationState&) override {}
+    void BlockChecked(const std::shared_ptr<const CBlock>&, const uint256&, const BlockValidationState&) override {}
 };
 
 BOOST_AUTO_TEST_CASE(unregister_validation_interface_race)
@@ -25,10 +26,10 @@ BOOST_AUTO_TEST_CASE(unregister_validation_interface_race)
 
     // Start thread to generate notifications
     std::thread gen{[&] {
-        const CBlock block_dummy;
         BlockValidationState state_dummy;
         while (generate) {
-            m_node.validation_signals->BlockChecked(block_dummy, block_dummy.GetHash(), state_dummy);
+            const auto block_dummy{std::make_shared<const CBlock>()};
+            m_node.validation_signals->BlockChecked(block_dummy, block_dummy->GetHash(), state_dummy);
         }
     }};
 
@@ -60,15 +61,15 @@ public:
     {
         if (m_on_destroy) m_on_destroy();
     }
-    void BlockChecked(const CBlock& block, const uint256& hash, const BlockValidationState& state) override
+    void BlockChecked(const std::shared_ptr<const CBlock>& block, const uint256& hash, const BlockValidationState& state) override
     {
         if (m_on_call) m_on_call();
     }
     void Call()
     {
-        CBlock block;
         BlockValidationState state;
-        m_signals.BlockChecked(block, block.GetHash(), state);
+        const auto block{std::make_shared<const CBlock>()};
+        m_signals.BlockChecked(block, block->GetHash(), state);
     }
     std::function<void()> m_on_call;
     std::function<void()> m_on_destroy;
