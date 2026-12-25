@@ -38,11 +38,11 @@ class WalletTest(BitcoinTestFramework):
         self.noban_tx_relay = True
         if self.options.descriptors:
             self.extra_args = [[
-                "-dustrelayfee=0", "-walletrejectlongchains=0"
+                "-dustrelayfee=0", "-walletrejectlongchains=0", "-deprecatedrpc=settxfee"
             ] for i in range(self.num_nodes)]
         else:
             self.extra_args = [[
-                "-dustrelayfee=0", "-walletrejectlongchains=0",
+                "-dustrelayfee=0", "-walletrejectlongchains=0", "-deprecatedrpc=settxfee",
                 '-usehd={:d}'.format(i%2==0)
             ] for i in range(self.num_nodes)]
         self.setup_clean_chain = True

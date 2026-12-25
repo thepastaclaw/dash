@@ -704,9 +704,9 @@ class BitcoinTestFramework(metaclass=BitcoinTestMetaClass):
                 unreaped.append(node)
         return unreaped
 
-    def restart_node(self, i, extra_args=None, expected_stderr=''):
+    def restart_node(self, i, extra_args=None, *, expected_stderr=''):
         """Stop and start a test node"""
-        self.stop_node(i, expected_stderr)
+        self.stop_node(i, expected_stderr=expected_stderr)
         self.start_node(i, extra_args)
 
     def wait_for_node_exit(self, i, timeout):
