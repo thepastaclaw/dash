@@ -82,13 +82,13 @@ if(BUILD_TESTS)
   )
   add_test(NAME bls24_vectors COMMAND bls24_vector_tests ${BLS24_SOURCE_DIR}/vectors)
 
-  if(PYTHON_COMMAND)
+  if(TARGET Python3::Interpreter)
     set(bls24_kat_answers ${PROJECT_BINARY_DIR}/src/test/bls24_kat_answers/vectors.inc)
     file(MAKE_DIRECTORY ${PROJECT_BINARY_DIR}/src/test/bls24_kat_answers)
     add_custom_command(
       OUTPUT ${bls24_kat_answers}
       COMMAND ${CMAKE_COMMAND}
-        -DPYTHON=${PYTHON_COMMAND}
+        -DPYTHON=$<TARGET_FILE:Python3::Interpreter>
         -DSOURCE_DIR=${BLS24_SOURCE_DIR}
         -DOUTPUT=${bls24_kat_answers}
         -P ${BLS24_SOURCE_DIR}/cmake/GenerateKatVectors.cmake
