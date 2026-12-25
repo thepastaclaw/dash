@@ -131,12 +131,16 @@ You may also need to take care of giving the correct path for `clang` and
 `clang++`, like `CC=/path/to/clang CXX=/path/to/clang++` if the non-systems
 `clang` does not come first in your path.
 
-To select the LLVM installed by Homebrew on macOS:
+Using `lld` is required due to issues with Apple's `ld` and `LLVM`.
+
+Full configuration step for macOS:
 
 ```sh
-cmake -B build_fuzz -DBUILD_FOR_FUZZING=ON -DSANITIZERS=fuzzer,address,undefined \
+$ brew install llvm lld
+$ cmake -B build_fuzz -DBUILD_FOR_FUZZING=ON -DSANITIZERS=fuzzer,address,undefined \
     -DCMAKE_C_COMPILER="$(brew --prefix llvm)/bin/clang" \
-    -DCMAKE_CXX_COMPILER="$(brew --prefix llvm)/bin/clang++"
+    -DCMAKE_CXX_COMPILER="$(brew --prefix llvm)/bin/clang++" \
+    -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld"
 ```
 
 Read the [libFuzzer documentation](https://llvm.org/docs/LibFuzzer.html) for more information. This [libFuzzer tutorial](https://github.com/google/fuzzing/blob/master/tutorial/libFuzzerTutorial.md) might also be of interest.
