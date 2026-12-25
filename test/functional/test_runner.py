@@ -102,6 +102,8 @@ BASE_SCRIPTS = [
     'feature_block.py', # NOTE: needs dash_hash to pass
     'feature_adaptive_blocksize.py',
     'feature_adaptive_blocksize_txcount.py',
+    'p2p_node_network_limited.py --v1transport',
+    'p2p_node_network_limited.py --v2transport',
     # vv Tests less than 2m vv
     'feature_maxuploadtarget.py',
     'feature_config_args.py',
@@ -165,8 +167,6 @@ BASE_SCRIPTS = [
     'p2p_addr_relay.py',
     'p2p_v2_misbehaving.py',
     'mempool_accept.py',
-    'p2p_node_network_limited.py --v1transport',
-    'p2p_node_network_limited.py --v2transport',
     'mining_getblocktemplate_longpoll.py',
     'wallet_dust_protection.py --legacy-wallet',
     'wallet_dust_protection.py --descriptors',
