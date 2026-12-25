@@ -20,6 +20,9 @@ BUILD_DIR="build-ci/dashcore-${BUILD_TARGET}"
 BITCOIN_CONFIG_ALL="-DBUILD_BENCH=ON -DBUILD_FUZZ_BINARY=ON -DENABLE_EXTERNAL_SIGNER=ON"
 if [ -z "$NO_DEPENDS" ]; then
   BITCOIN_CONFIG_ALL="${BITCOIN_CONFIG_ALL} -DCMAKE_TOOLCHAIN_FILE=${DEPENDS_DIR}/${HOST}/toolchain.cmake"
+  # The toolchain file puts "/" in CMAKE_PREFIX_PATH, which CMake searches before
+  # PATH. Use the python3 from PATH, it has the packages the checks below import.
+  BITCOIN_CONFIG_ALL="${BITCOIN_CONFIG_ALL} -DPython3_EXECUTABLE=$(command -v python3)"
 fi
 BITCOIN_CONFIG_ALL="${BITCOIN_CONFIG_ALL} -DCMAKE_INSTALL_PREFIX=${BASE_OUTDIR}"
 if [ -z "$NO_WERROR" ]; then
