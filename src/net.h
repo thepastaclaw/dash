@@ -1653,7 +1653,8 @@ private:
     void ProcessAddrFetch()
         EXCLUSIVE_LOCKS_REQUIRED(!m_addr_fetches_mutex, !m_nodes_mutex, !m_unused_i2p_sessions_mutex,
                                  !mutexMsgProc);
-    void ThreadOpenConnections(const std::vector<std::string> connect, const std::function<CDeterministicMNList()>& tip_mn_list)
+    void ThreadOpenConnections(const std::vector<std::string> connect, Span<const std::string> seed_nodes,
+                               const std::function<CDeterministicMNList()>& tip_mn_list)
         EXCLUSIVE_LOCKS_REQUIRED(!m_addr_fetches_mutex, !m_added_nodes_mutex, !m_nodes_mutex, !m_reconnections_mutex,
                                  !m_unused_i2p_sessions_mutex, !mutexMsgProc);
     void ThreadMessageHandler() EXCLUSIVE_LOCKS_REQUIRED(!m_nodes_mutex, !mutexMsgProc);
