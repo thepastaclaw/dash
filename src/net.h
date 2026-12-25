@@ -269,7 +269,7 @@ public:
     // Address of this peer
     CAddress addr;
     // Bind address of our side of the connection
-    CAddress addrBind;
+    CService addrBind;
     // Network the peer connected through
     Network m_network;
     uint32_t m_mapped_as;
@@ -785,7 +785,7 @@ public:
     // Address of this peer
     const CAddress addr;
     // Bind address of our side of the connection
-    const CAddress addrBind;
+    const CService addrBind;
     const std::string m_addr_name;
     /** The pszDest argument provided to ConnectNode(). Only used for reconnections. */
     const std::string m_dest;
@@ -1023,8 +1023,8 @@ public:
           const CAddress &addrIn,
           uint64_t nKeyedNetGroupIn,
           uint64_t nLocalHostNonceIn,
-          const CAddress &addrBindIn,
-          const std::string &addrNameIn,
+          const CService& addrBindIn,
+          const std::string& addrNameIn,
           ConnectionType conn_type_in,
           bool inbound_onion,
           CNodeOptions&& node_opts = {});
@@ -1671,8 +1671,8 @@ private:
      */
     void CreateNodeFromAcceptedSocket(std::unique_ptr<Sock>&& sock,
                                       NetPermissionFlags permission_flags,
-                                      const CAddress& addr_bind,
-                                      const CAddress& addr,
+                                      const CService& addr_bind,
+                                      const CService& addr,
                                       CMasternodeSync& mn_sync)
         EXCLUSIVE_LOCKS_REQUIRED(!m_nodes_mutex, !mutexMsgProc);
 
@@ -1715,7 +1715,7 @@ private:
                                          CMasternodeSync& mn_sync)
         EXCLUSIVE_LOCKS_REQUIRED(!m_addr_fetches_mutex, !m_nodes_mutex, !m_unused_i2p_sessions_mutex, !mutexMsgProc);
 
-    uint64_t CalculateKeyedNetGroup(const CAddress& ad) const;
+    uint64_t CalculateKeyedNetGroup(const CNetAddr& ad) const;
 
     // Type-agnostic node matching helpers
     static inline bool NodeMatches(const CNode* p, const CService& addr)
