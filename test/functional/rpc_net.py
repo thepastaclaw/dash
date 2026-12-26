@@ -51,6 +51,9 @@ class NetTest(DashTestFramework):
 
     def set_test_params(self):
         self.set_dash_test_params(3, 1)
+        # Specify a non-working proxy to make sure no actual connections to public IPs are attempted
+        for args in self.extra_args:
+            args.append("-proxy=127.0.0.1:1")
         self.supports_cli = False
 
     def skip_test_if_missing_module(self):
@@ -348,7 +351,7 @@ class NetTest(DashTestFramework):
         by first testing adding a tried table entry before testing adding a new table one.
         """
         self.log.info("Test addpeeraddress")
-        self.restart_node(1, ["-checkaddrman=1"])
+        self.restart_node(1, self.extra_args[1] + ["-checkaddrman=1"])
         node = self.nodes[1]
 
         self.log.debug("Test that addpeerinfo is a hidden RPC")
