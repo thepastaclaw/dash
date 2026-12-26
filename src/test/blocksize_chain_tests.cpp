@@ -271,7 +271,7 @@ struct AdaptiveBlockSizeSetup : public TestChainSetup {
     bool AcceptHeader(const CBlock& block)
     {
         BlockValidationState state;
-        return Chainman().ProcessNewBlockHeaders({block.GetBlockHeader()}, state);
+        return Chainman().ProcessNewBlockHeaders({{block.GetBlockHeader()}}, state);
     }
 
     const CScript m_script;

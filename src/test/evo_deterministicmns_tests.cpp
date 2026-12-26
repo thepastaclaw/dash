@@ -311,7 +311,7 @@ void FuncDIP3Activation(TestChainSetup& setup)
     // A list looked up while only the header is known must not outlive the block's connection
     BlockValidationState header_state;
     const CBlockIndex* header_index{nullptr};
-    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({block->GetBlockHeader()}, header_state, &header_index));
+    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({{block->GetBlockHeader()}}, header_state, &header_index));
     BOOST_REQUIRE(!dmnman.GetListForBlock(Assert(header_index)).HasMN(tx.GetHash()));
     BOOST_REQUIRE(chainman.ProcessNewBlock(block, true, nullptr));
     sync_dmn_tip();

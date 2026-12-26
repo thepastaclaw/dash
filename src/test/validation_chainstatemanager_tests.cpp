@@ -866,7 +866,7 @@ BOOST_FIXTURE_TEST_CASE(chainstatemanager_evo_stall_passes_over_stalled_branches
     // aborting the node.
     {
         ASSERT_DEBUG_LOG("Chainstate cannot advance yet");
-        node::ImportBlocks(chainman, /*vImportFiles=*/{});
+        node::ImportBlocks(chainman, /*import_paths=*/{});
     }
     BOOST_CHECK(!*Assert(m_node.shutdown));
     BOOST_CHECK(Assert(m_node.shutdown)->reset());
@@ -1096,8 +1096,8 @@ BOOST_FIXTURE_TEST_CASE(chainstatemanager_stalled_chainlock_enforcement_stops, E
         ++locked_second.nNonce;
     }
     BlockValidationState state;
-    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({above_tip}, state));
-    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({locked_first.GetBlockHeader(), locked_second}, state));
+    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({{above_tip}}, state));
+    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({{locked_first.GetBlockHeader(), locked_second}}, state));
     CBlockIndex* sibling_index;
     const CBlockIndex* locked_index;
     const CBlockIndex* above_tip_index;
@@ -1184,7 +1184,7 @@ BOOST_FIXTURE_TEST_CASE(chainstatemanager_enforce_block_updates_best_header, Tes
             ++header.nNonce;
         }
         BlockValidationState hdr_state;
-        BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({header}, hdr_state));
+        BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({{header}}, hdr_state));
         const CBlockIndex* idx{WITH_LOCK(::cs_main, return chainman.m_blockman.LookupBlockIndex(header.GetHash()))};
         BOOST_REQUIRE(idx);
         return idx;

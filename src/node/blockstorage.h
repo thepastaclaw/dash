@@ -26,6 +26,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -445,7 +446,7 @@ FlatFilePos RecordHeaderPos(const FlatFilePos& pos);
 /** Read the header of the block record the file is positioned at and return a reader for its payload; a compressed payload is decompressed to at most the size of the largest block any chain can have */
 util::ZstdFileReader OpenRecordPayload(AutoFile& filein);
 
-void ImportBlocks(ChainstateManager& chainman, std::vector<fs::path> vImportFiles);
+void ImportBlocks(ChainstateManager& chainman, std::span<const fs::path> import_paths);
 } // namespace node
 
 #endif // BITCOIN_NODE_BLOCKSTORAGE_H
