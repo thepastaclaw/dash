@@ -71,6 +71,21 @@ bool IsAllowedPlatformHTTPPort(uint16_t port)
     return false;
 }
 
+/** IsBadPort() as of v24 activation. The ports ExtNetInfo rejects are a consensus rule, so the ports added to
+ *  IsBadPort() since then must stay valid here. */
+bool IsBadNetInfoPort(uint16_t port)
+{
+    switch (port) {
+    case 3306:  // MySQL
+    case 3389:  // RDP / Windows Remote Desktop
+    case 5432:  // PostgreSQL
+    case 5900:  // VNC
+    case 27017: // MongoDB
+        return false;
+    }
+    return IsBadPort(port);
+}
+
 uint16_t GetPrimaryAddrPort(NetInfoPurpose purpose)
 {
     switch (purpose) {
@@ -459,7 +474,7 @@ NetInfoStatus ExtNetInfo::ValidateService(const NetInfoPurpose purpose, const CS
     } else {
         const bool is_allowed_https_port{purpose == NetInfoPurpose::PLATFORM_HTTPS &&
                                          IsAllowedPlatformHTTPPort(service_port)};
-        if (service_port == 0 || (IsBadPort(service_port) && !is_allowed_https_port)) {
+        if (service_port == 0 || (IsBadNetInfoPort(service_port) && !is_allowed_https_port)) {
             return NetInfoStatus::BadPort;
         }
     }
@@ -473,7 +488,7 @@ NetInfoStatus ExtNetInfo::ValidateDomainPort(const DomainPort& domain)
         return NetInfoStatus::BadInput;
     }
     const uint16_t domain_port{domain.GetPort()};
-    if (domain_port == 0 || (IsBadPort(domain_port) && !IsAllowedPlatformHTTPPort(domain_port))) {
+    if (domain_port == 0 || (IsBadNetInfoPort(domain_port) && !IsAllowedPlatformHTTPPort(domain_port))) {
         return NetInfoStatus::BadPort;
     }
     const std::string& addr{domain.ToStringAddr()};
