@@ -1096,7 +1096,7 @@ class WalletMigrationTest(BitcoinTestFramework):
 
         # Check migration failure
         mocked_time = self.mocktime
-        assert_raises_rpc_error(-4, "last wallet synchronisation goes beyond pruned data. You need to -reindex (download the whole blockchain again in case of pruned node)\nUnable to restore backup of wallet.", self.nodes[0].migratewallet, wallet_name="")
+        assert_raises_rpc_error(-4, "last wallet synchronisation goes beyond pruned data. You need to -reindex (download the whole blockchain again in case of a pruned node)\nUnable to restore backup of wallet.", self.nodes[0].migratewallet, wallet_name="")
 
         # The wallet will not have been restored, and the backup will be in the wallets directory.
         backup_path = self.nodes[0].wallets_path / f"default_wallet_{mocked_time}.legacy.bak"
