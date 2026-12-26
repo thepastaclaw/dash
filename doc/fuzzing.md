@@ -87,7 +87,7 @@ The project's collection of seed corpora is found in the [`bitcoin-core/qa-asset
 To fuzz `process_message` using the [`bitcoin-core/qa-assets`](https://github.com/bitcoin-core/qa-assets) seed corpus:
 
 ```sh
-$ git clone https://github.com/bitcoin-core/qa-assets
+$ git clone --depth=1 https://github.com/bitcoin-core/qa-assets
 $ FUZZ=process_message build_fuzz/src/test/fuzz/fuzz qa-assets/fuzz_seed_corpus/process_message/
 INFO: Seed: 1346407872
 INFO: Loaded 1 modules   (424174 inline 8-bit counters): 424174 [0x55d8a9004ab8, 0x55d8a906c3a6),
@@ -153,7 +153,7 @@ $ cd dash/
 $ git clone https://github.com/AFLplusplus/AFLplusplus
 $ make -C AFLplusplus/ source-only
 # If afl-clang-lto is not available, see
-# https://github.com/AFLplusplus/AFLplusplus#a-selecting-the-best-afl-compiler-for-instrumenting-the-target
+# https://github.com/AFLplusplus/AFLplusplus/blob/stable/docs/fuzzing_in_depth.md#a-selecting-the-best-afl-compiler-for-instrumenting-the-target
 $ cmake -B build_fuzz -DBUILD_FOR_FUZZING=ON \
     -DCMAKE_C_COMPILER="$(pwd)/AFLplusplus/afl-clang-lto" \
     -DCMAKE_CXX_COMPILER="$(pwd)/AFLplusplus/afl-clang-lto++"

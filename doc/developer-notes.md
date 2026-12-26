@@ -436,7 +436,10 @@ the undefined behavior or corruption that continuing would cause.
   A bugged rate limiter may expose us to extra DoS pressure; aborting would
   turn that into a guaranteed outage for every user running the release. Never
   let an `Assume` be the thing that kills a production node. The expression is
-  always evaluated, in every build; failures abort only where
+  always evaluated, in every build. However, if the compiler can prove that
+  an expression inside `Assume` is side-effect-free, it may optimize the call away,
+  skipping its evaluation in production. This enables a lower-cost way of
+  making explicit statements about the code, aiding review. Failures abort only where
   `-DABORT_ON_FAILED_ASSUME` is defined — `CMAKE_BUILD_TYPE=Debug` and `BUILD_FOR_FUZZING=ON`
   builds, i.e. CI's `linux64_multiprocess` and fuzz jobs — and are silent in
   release. That coverage is partial: an invariant you actually care about also
