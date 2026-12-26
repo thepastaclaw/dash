@@ -1055,9 +1055,9 @@ public:
     explicit submitblock_StateCatcher(const uint256 &hashIn) : hash(hashIn), state() {}
 
 protected:
-    void BlockChecked(const CBlock& block, const uint256& block_hash, const BlockValidationState& stateIn) override {
-        if (block_hash != hash)
-            return;
+    void BlockChecked(const std::shared_ptr<const CBlock>& block, const uint256& block_hash, const BlockValidationState& stateIn) override
+    {
+        if (block_hash != hash) return;
         found = true;
         state = stateIn;
     }

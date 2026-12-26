@@ -294,7 +294,7 @@ struct ConnectResult : public CValidationInterface {
         m_signals.UnregisterValidationInterface(this);
         m_signals.SyncWithValidationInterfaceQueue();
     }
-    void BlockChecked(const CBlock& block, const uint256& hash, const BlockValidationState& state) override
+    void BlockChecked(const std::shared_ptr<const CBlock>& block, const uint256& hash, const BlockValidationState& state) override
     {
         if (hash == m_hash) m_reject_reason = state.GetRejectReason();
     }

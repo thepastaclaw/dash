@@ -3808,11 +3808,17 @@ static void RemoveInvalidMNHFSignals(CTxMemPool& pool, Invalid&& invalid) EXCLUS
 /**
  * Connect a new block to m_chain. pblock is either nullptr or a pointer to a CBlock
  * corresponding to pindexNew, to bypass loading it again from disk.
- * known_hash is either nullptr or the hash of *pblock.
+ * known_hash is either nullptr or the hash of *block_to_connect.
  *
  * The block is added to connectTrace if connection succeeds.
  */
-bool Chainstate::ConnectTip(BlockValidationState& state, CBlockIndex* pindexNew, const std::shared_ptr<const CBlock>& pblock, const uint256* known_hash, ConnectTrace& connectTrace, DisconnectedBlockTransactions& disconnectpool)
+bool Chainstate::ConnectTip(
+    BlockValidationState& state,
+    CBlockIndex* pindexNew,
+    std::shared_ptr<const CBlock> block_to_connect,
+    const uint256* known_hash,
+    ConnectTrace& connectTrace,
+    DisconnectedBlockTransactions& disconnectpool)
 {
     AssertLockHeld(cs_main);
     if (m_mempool) AssertLockHeld(m_mempool->cs);
@@ -3821,18 +3827,15 @@ bool Chainstate::ConnectTip(BlockValidationState& state, CBlockIndex* pindexNew,
     if (RefuseStalledBlock(pindexNew, state)) return false;
     // Read block from disk.
     const auto time_1{SteadyClock::now()};
-    std::shared_ptr<const CBlock> pthisBlock;
-    if (!pblock) {
+    if (!block_to_connect) {
         std::shared_ptr<CBlock> pblockNew = std::make_shared<CBlock>();
         if (!m_blockman.ReadBlockFromDisk(*pblockNew, *pindexNew)) {
             return FatalError(m_chainman.GetNotifications(), state, _("Failed to read block."));
         }
-        pthisBlock = pblockNew;
+        block_to_connect = std::move(pblockNew);
     } else {
         LogPrint(BCLog::BENCHMARK, "  - Using cached block\n");
-        pthisBlock = pblock;
     }
-    const CBlock& blockConnecting = *pthisBlock;
     // Apply the block atomically to the chain state.
     const auto time_2{SteadyClock::now()};
     SteadyClock::time_point time_3;
@@ -3846,12 +3849,12 @@ bool Chainstate::ConnectTip(BlockValidationState& state, CBlockIndex* pindexNew,
         CCoinsViewCache view(&CoinsTip());
         bool rv{false};
         try {
-            rv = ConnectBlock(blockConnecting, state, pindexNew, view, /*fJustCheck=*/false, pblock ? known_hash : nullptr);
+            rv = ConnectBlock(*block_to_connect, state, pindexNew, view, /*fJustCheck=*/false, known_hash);
         } catch (const evo::LocalStateError& e) {
             rv = LocalEvoStateError(m_chainman, e, state);
         }
         if (m_chainman.m_options.signals) {
-            m_chainman.m_options.signals->BlockChecked(blockConnecting, pindexNew->GetBlockHash(), state);
+            m_chainman.m_options.signals->BlockChecked(block_to_connect, pindexNew->GetBlockHash(), state);
         }
         if (!rv) {
             // Other threads read the open transaction, so roll it back before evicting the
@@ -3893,16 +3896,16 @@ bool Chainstate::ConnectTip(BlockValidationState& state, CBlockIndex* pindexNew,
              Ticks<MillisecondsDouble>(m_chainman.time_chainstate) / m_chainman.num_blocks_total);
     // Remove conflicting transactions from the mempool.;
     if (m_mempool) {
-        m_mempool->removeForBlock(blockConnecting.vtx, pindexNew->nHeight, pindexNew->pprev);
+        m_mempool->removeForBlock(block_to_connect->vtx, pindexNew->nHeight, pindexNew->pprev);
         m_mempool->removeExpiredAssetUnlock(pindexNew->nHeight);
-        RemoveMinedMNHFSignals(*m_mempool, blockConnecting);
-        disconnectpool.removeForBlock(blockConnecting.vtx);
+        RemoveMinedMNHFSignals(*m_mempool, *block_to_connect);
+        disconnectpool.removeForBlock(block_to_connect->vtx);
     }
     // Update m_chain & related variables.
     m_chain.SetTip(*pindexNew);
     UpdateTip(pindexNew);
     if (this == &m_chainman.ActiveChainstate()) {
-        m_special_tx.ResetPlatformBans(blockConnecting, *pindexNew);
+        m_special_tx.ResetPlatformBans(*block_to_connect, *pindexNew);
     }
 
     const auto time_6{SteadyClock::now()};
@@ -3919,14 +3922,14 @@ bool Chainstate::ConnectTip(BlockValidationState& state, CBlockIndex* pindexNew,
 
     if (::g_stats_client->active()) {
         unsigned int nSigOps = 0;
-        for (const auto& tx : blockConnecting.vtx) {
+        for (const auto& tx : block_to_connect->vtx) {
             nSigOps += GetLegacySigOpCount(*tx);
         }
         ::g_stats_client->timing("ConnectTip_ms", Ticks<std::chrono::milliseconds>(time_6 - time_1), 1.0f);
-        ::g_stats_client->gauge("blocks.tip.SizeBytes", ::GetSerializeSize(blockConnecting), 1.0f);
+        ::g_stats_client->gauge("blocks.tip.SizeBytes", ::GetSerializeSize(*block_to_connect), 1.0f);
         ::g_stats_client->gauge("blocks.tip.Height", m_chain.Height(), 1.0f);
-        ::g_stats_client->gauge("blocks.tip.Version", blockConnecting.nVersion, 1.0f);
-        ::g_stats_client->gauge("blocks.tip.NumTransactions", blockConnecting.vtx.size(), 1.0f);
+        ::g_stats_client->gauge("blocks.tip.Version", block_to_connect->nVersion, 1.0f);
+        ::g_stats_client->gauge("blocks.tip.NumTransactions", block_to_connect->vtx.size(), 1.0f);
         ::g_stats_client->gauge("blocks.tip.SigOps", nSigOps, 1.0f);
     }
 
@@ -3938,7 +3941,7 @@ bool Chainstate::ConnectTip(BlockValidationState& state, CBlockIndex* pindexNew,
         m_chainman.MaybeCompleteSnapshotValidation();
     }
 
-    connectTrace.BlockConnected(pindexNew, std::move(pthisBlock));
+    connectTrace.BlockConnected(pindexNew, std::move(block_to_connect));
     return true;
 }
 
@@ -5683,7 +5686,7 @@ bool ChainstateManager::ProcessNewBlock(const std::shared_ptr<const CBlock>& blo
         }
         if (!ret) {
             if (m_options.signals) {
-                m_options.signals->BlockChecked(*block, hash, state);
+                m_options.signals->BlockChecked(block, hash, state);
             }
             LogError("%s: AcceptBlock FAILED (%s)\n", __func__, state.ToString());
             return false;
