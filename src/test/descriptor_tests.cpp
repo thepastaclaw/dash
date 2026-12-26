@@ -8,6 +8,7 @@
 #include <script/descriptor.h>
 #include <script/sign.h>
 #include <test/util/setup_common.h>
+#include <test/util/transaction_utils.h>
 #include <util/strencodings.h>
 
 #include <boost/test/unit_test.hpp>

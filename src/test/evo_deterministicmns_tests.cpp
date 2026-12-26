@@ -60,6 +60,7 @@
 #include <span.h>
 #include <streams.h>
 #include <sync.h>
+#include <test/util/transaction_utils.h>
 #include <test/util/txmempool.h>
 #include <tinyformat.h>
 #include <txmempool.h>

@@ -6,7 +6,6 @@
 # SOURCES property is processed to gather test suite macros.
 add_executable(test_bitcoin
   main.cpp
-  $<TARGET_OBJECTS:bitcoin_consensus>
   addrman_tests.cpp
   allocator_tests.cpp
   amount_tests.cpp
@@ -212,6 +211,7 @@ target_link_libraries(test_bitcoin
   test_util
   bitcoin_cli
   bitcoin_node
+  bitcoin_consensus
   bls24
   blst
   leveldb

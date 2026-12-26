@@ -46,6 +46,7 @@
 #include <span.h>
 #include <sync.h>
 #include <test/util/setup_common.h>
+#include <test/util/transaction_utils.h>
 #include <uint256.h>
 #include <util/result.h>
 #include <util/strencodings.h>
