@@ -1138,6 +1138,7 @@ static util::Result<CreatedTransactionResult> CreateTransactionInternal(
     coin_selection_params.tx_noinputs_size = 8 + GetSizeOfCompactSize(vecSend.size()) + extra_payload_bytes; // bytes for output count
 
     // vouts to the payees
+    txNew.vout.reserve(vecSend.size() + 1); // + 1 because of possible later insert
     for (const auto& recipient : vecSend)
     {
         CTxOut txout(recipient.nAmount, GetScriptForDestination(recipient.dest));
@@ -1241,6 +1242,7 @@ static util::Result<CreatedTransactionResult> CreateTransactionInternal(
     // The sequence number is set to non-maxint so that DiscourageFeeSniping
     // works.
     const uint32_t nSequence{CTxIn::SEQUENCE_FINAL - 1};
+    txNew.vin.reserve(result.GetInputSet().size());
     for (const auto& coin : result.GetInputSet()) {
         txNew.vin.emplace_back(coin->outpoint, CScript(), nSequence);
     }
