@@ -268,7 +268,7 @@ BOOST_FIXTURE_TEST_CASE(sync_check_needs_only_blocks_above_the_resume_point, Tes
     }
     const CBlock header_only{CreateBlock({}, GetScriptForRawPubKey(coinbaseKey.GetPubKey()), chainstate)};
     BlockValidationState state;
-    BOOST_REQUIRE(m_node.chainman->ProcessNewBlockHeaders({header_only}, state));
+    BOOST_REQUIRE(m_node.chainman->ProcessNewBlockHeaders({{header_only}}, state));
     write_uncommitted_tip(header_only.GetHash());
     BOOST_CHECK(can_sync_without_data_at(50));
     {
