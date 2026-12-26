@@ -382,7 +382,7 @@ BOOST_FIXTURE_TEST_CASE(restart_rewinds_blocks_synced_above_flush, TestChain100S
     // stored before the blocks. The node connects them again as it downloads them, before the ones above them are
     // on disk again, so the index must keep their entries rather than rewind blocks it can't read.
     const CBlock reconnected{CreateBlock({}, CScript() << OP_2, chainman.ActiveChainstate())};
-    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({reconnected}, state));
+    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({{reconnected}}, state));
     const CBlockIndex* reconnected_index{
         WITH_LOCK(::cs_main, return chainman.m_blockman.LookupBlockIndex(reconnected.GetHash()))};
     CBlockHeader header_only{reconnected};
@@ -390,7 +390,7 @@ BOOST_FIXTURE_TEST_CASE(restart_rewinds_blocks_synced_above_flush, TestChain100S
     header_only.nTime = reconnected.nTime + 1;
     header_only.nBits = GetNextWorkRequired(reconnected_index, &header_only, Params().GetConsensus());
     while (!CheckProofOfWork(header_only.GetHash(), header_only.nBits, Params().GetConsensus())) ++header_only.nNonce;
-    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({header_only}, state));
+    BOOST_REQUIRE(chainman.ProcessNewBlockHeaders({{header_only}}, state));
     {
         ErasingIndex index{interfaces::MakeChain(m_node)};
         index.WriteEntry(reconnected.GetHash());
