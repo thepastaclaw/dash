@@ -930,7 +930,7 @@ std::vector<const CBlockIndex*> CQuorumBlockProcessor::GetMinedCommitmentsUntilB
     }
     if (ret.size() < maxCount) {
         dbIt.reset();
-        REVERSE_LOCK(evodb_lock);
+        REVERSE_LOCK(evodb_lock, m_evoDb.cs);
         RequireSatisfiedScan(llmqType, /*indexed=*/false, /*sequence=*/0, pindex, __func__);
     }
     return ret;
@@ -943,13 +943,13 @@ std::optional<const CBlockIndex*> CQuorumBlockProcessor::GetLastMinedCommitments
     WAIT_LOCK(m_evoDb.cs, evodb_lock);
 
     auto dbIt = m_evoDb.GetCurTransaction().NewIteratorUniquePtr();
-    const auto not_found{[&](bool read_failed = false) -> std::optional<const CBlockIndex*> {
+    const auto not_found{[&](bool read_failed = false) EXCLUSIVE_LOCKS_REQUIRED(m_evoDb.cs) -> std::optional<const CBlockIndex*> {
         if (unreadable && (read_failed || dbIt->HasError())) {
             *unreadable = true;
             return std::nullopt;
         }
         dbIt.reset();
-        REVERSE_LOCK(evodb_lock);
+        REVERSE_LOCK(evodb_lock, m_evoDb.cs);
         RequireSatisfiedScan(llmqType, /*indexed=*/true, static_cast<size_t>(quorumIndex), pindex,
                              "GetLastMinedCommitmentsByQuorumIndexUntilBlock");
         return std::nullopt;

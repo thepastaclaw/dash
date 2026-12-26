@@ -72,6 +72,7 @@
 #include <util/ranges_set.h>
 #include <validation.h>
 #include <versionbits.h>
+#include <versionbits_impl.h>
 
 #include <algorithm>
 #include <array>
@@ -2359,7 +2360,7 @@ BOOST_FIXTURE_TEST_CASE(a_type_enabled_before_the_next_cycle_makes_the_base_unsu
     // N's context undecidable, unless it can no longer change state.
     m_restorer.Get().DIP0024Height = 1000;
     auto& testdummy{m_restorer.Get().vDeployments[Consensus::DEPLOYMENT_TESTDUMMY]};
-    testdummy.nWindowSize = 10;
+    testdummy.period = 10;
     testdummy.nStartTime = 0;
     m_node.chainman->m_versionbitscache.Clear();
     BOOST_CHECK(!Valid(snapshot, base, error));
@@ -2999,8 +3000,8 @@ BOOST_FIXTURE_TEST_CASE(mnhf_stage_below_the_base_is_derived_from_the_base_recor
 {
     auto& consensus{m_restorer.Get()};
     auto& started{consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES]};
-    started.nWindowSize = 10;
-    started.nThresholdStart = 8;
+    started.period = 10;
+    started.threshold = 8;
     started.nThresholdMin = 6;
     const auto started_bit{static_cast<uint8_t>(started.bit)};
     const auto reused_bit{static_cast<uint8_t>(m_bit)};
@@ -3024,9 +3025,10 @@ BOOST_FIXTURE_TEST_CASE(mnhf_stage_below_the_base_is_derived_from_the_base_recor
             const CBlockIndex* index{base->GetAncestor(height)};
             std::vector<int> states;
             for (const auto pos : {Consensus::DEPLOYMENT_EVO_SHARES, Consensus::DEPLOYMENT_TESTDUMMY}) {
-                auto& cache{m_node.chainman->m_versionbitscache};
-                states.push_back(static_cast<int>(cache.State(index, consensus, pos)));
-                states.push_back(cache.StateSinceHeight(index, consensus, pos));
+                const VersionBitsConditionChecker checker{consensus, pos};
+                ThresholdConditionCache cache;
+                states.push_back(static_cast<int>(checker.GetStateFor(index, cache)));
+                states.push_back(checker.GetStateSinceHeightFor(index, cache));
             }
             result.emplace_back(view.special_tx->m_mnhfman->GetSignalsStage(index), std::move(states));
         }
@@ -3069,8 +3071,8 @@ BOOST_FIXTURE_TEST_CASE(mnhf_blocks_off_the_base_chain_never_borrow_the_base_rec
 {
     auto& consensus{m_restorer.Get()};
     auto& evo_shares{consensus.vDeployments[Consensus::DEPLOYMENT_EVO_SHARES]};
-    evo_shares.nWindowSize = 10;
-    evo_shares.nThresholdStart = 8;
+    evo_shares.period = 10;
+    evo_shares.threshold = 8;
     evo_shares.nThresholdMin = 6;
     const auto evo_shares_bit{static_cast<uint8_t>(evo_shares.bit)};
     const auto branch{StoreSideBranch(/*fork=*/30, /*count=*/20)};
@@ -3089,7 +3091,8 @@ BOOST_FIXTURE_TEST_CASE(mnhf_blocks_off_the_base_chain_never_borrow_the_base_rec
         return CallRPC("getdeploymentinfo", params)["deployments"]["evo_shares"]["bip9"];
     };
     const auto evo_shares_state = [&](const CBlockIndex* index) {
-        return m_node.chainman->m_versionbitscache.State(index, consensus, Consensus::DEPLOYMENT_EVO_SHARES);
+        ThresholdConditionCache cache;
+        return VersionBitsConditionChecker{consensus, Consensus::DEPLOYMENT_EVO_SHARES}.GetStateFor(index, cache);
     };
 
     {
@@ -3619,18 +3622,19 @@ BOOST_FIXTURE_TEST_CASE(constant_ehf_deployments_never_read_signals, MnhfSnapsho
     auto& consensus{m_restorer.Get()};
     BOOST_REQUIRE_THROW(m_node.chainman->ActiveEvo().special_tx->m_mnhfman->GetSignalsStage(tip), EvoDbMissingStateError);
     auto& testdummy{consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY]};
-    auto& cache{m_node.chainman->m_versionbitscache};
+    const VersionBitsConditionChecker checker{consensus, Consensus::DEPLOYMENT_TESTDUMMY};
+    ThresholdConditionCache cache;
     testdummy.nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
-    cache.Clear();
-    BOOST_CHECK(cache.State(tip, consensus, Consensus::DEPLOYMENT_TESTDUMMY) == ThresholdState::FAILED);
-    BOOST_CHECK_EQUAL(cache.StateSinceHeight(tip, consensus, Consensus::DEPLOYMENT_TESTDUMMY), 0);
+    cache.clear();
+    BOOST_CHECK(checker.GetStateFor(tip, cache) == ThresholdState::FAILED);
+    BOOST_CHECK_EQUAL(checker.GetStateSinceHeightFor(tip, cache), 0);
     testdummy.nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
-    cache.Clear();
-    BOOST_CHECK(cache.State(tip, consensus, Consensus::DEPLOYMENT_TESTDUMMY) == ThresholdState::ACTIVE);
+    cache.clear();
+    BOOST_CHECK(checker.GetStateFor(tip, cache) == ThresholdState::ACTIVE);
     // Anything else still needs the signal.
     testdummy.nStartTime = 0;
-    cache.Clear();
-    BOOST_CHECK_THROW(cache.State(tip, consensus, Consensus::DEPLOYMENT_TESTDUMMY), EvoDbMissingStateError);
+    cache.clear();
+    BOOST_CHECK_THROW(checker.GetStateFor(tip, cache), EvoDbMissingStateError);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

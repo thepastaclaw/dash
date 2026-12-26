@@ -16,6 +16,7 @@
 #include <sync.h>
 #include <validation.h>
 #include <versionbits.h>
+#include <versionbits_impl.h>
 
 #include <boost/test/unit_test.hpp>
 
@@ -84,6 +85,8 @@ struct TestChainDATSetup : public TestChainSetup
     void signal(int num_blocks, bool expected_lockin)
     {
         const auto& consensus_params = Params().GetConsensus();
+        const VersionBitsConditionChecker checker{consensus_params, deployment_id};
+        ThresholdConditionCache cache;
         CScript coinbasePubKey = GetScriptForRawPubKey(coinbaseKey.GetPubKey());
         // Mine non-signalling blocks
         gArgs.ForceSetArg("-blockversion", "536870912");
@@ -99,27 +102,23 @@ struct TestChainDATSetup : public TestChainSetup
         }
         LOCK(cs_main);
         if (expected_lockin) {
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache.State(m_node.chainman->ActiveChain().Tip(),
-                                                                        consensus_params, deployment_id),
-                              ThresholdState::LOCKED_IN);
+            BOOST_CHECK_EQUAL(checker.GetStateFor(m_node.chainman->ActiveChain().Tip(), cache), ThresholdState::LOCKED_IN);
         } else {
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache.State(m_node.chainman->ActiveChain().Tip(),
-                                                                        consensus_params, deployment_id),
-                              ThresholdState::STARTED);
+            BOOST_CHECK_EQUAL(checker.GetStateFor(m_node.chainman->ActiveChain().Tip(), cache), ThresholdState::STARTED);
         }
     }
 
     void test(int activation_index, bool check_activation_at_min)
     {
         const auto& consensus_params = Params().GetConsensus();
+        const VersionBitsConditionChecker checker{consensus_params, deployment_id};
+        ThresholdConditionCache cache;
         CScript coinbasePubKey = GetScriptForRawPubKey(coinbaseKey.GetPubKey());
 
         {
             LOCK(cs_main);
             BOOST_CHECK_EQUAL(m_node.chainman->ActiveChain().Height(), window - 2);
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache.State(m_node.chainman->ActiveChain().Tip(),
-                                                                        consensus_params, deployment_id),
-                              ThresholdState::DEFINED);
+            BOOST_CHECK_EQUAL(checker.GetStateFor(m_node.chainman->ActiveChain().Tip(), cache), ThresholdState::DEFINED);
         }
 
         CreateAndProcessBlock({}, coinbasePubKey);
@@ -128,13 +127,8 @@ struct TestChainDATSetup : public TestChainSetup
             LOCK(cs_main);
             // Advance from DEFINED to STARTED at height = window - 1
             BOOST_CHECK_EQUAL(m_node.chainman->ActiveChain().Height(), window - 1);
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache.State(m_node.chainman->ActiveChain().Tip(),
-                                                                        consensus_params, deployment_id),
-                              ThresholdState::STARTED);
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache
-                                  .Statistics(m_node.chainman->ActiveChain().Tip(), consensus_params, deployment_id)
-                                  .threshold,
-                              threshold(0));
+            BOOST_CHECK_EQUAL(checker.GetStateFor(m_node.chainman->ActiveChain().Tip(), cache), ThresholdState::STARTED);
+            BOOST_CHECK_EQUAL(checker.GetStateStatisticsFor(m_node.chainman->ActiveChain().Tip(), cache).threshold, threshold(0));
             // Next block should be signaling by default
             BlockAssembler::Options options;
             const auto pblocktemplate = BlockAssembler{m_node.chainman->ActiveChainstate(), m_node, m_node.mempool.get(), options}.CreateNewBlock(coinbasePubKey);
@@ -151,25 +145,17 @@ struct TestChainDATSetup : public TestChainSetup
                 // Still STARTED but with a (potentially) new threshold
                 LOCK(cs_main);
                 BOOST_CHECK_EQUAL(m_node.chainman->ActiveChain().Height(), window * (i + 2) - 1);
-                BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache.State(m_node.chainman->ActiveChain().Tip(),
-                                                                            consensus_params, deployment_id),
-                                  ThresholdState::STARTED);
-                const auto vbts = m_node.chainman->m_versionbitscache.Statistics(m_node.chainman->ActiveChain().Tip(),
-                                                                                 consensus_params, deployment_id);
+                BOOST_CHECK_EQUAL(checker.GetStateFor(m_node.chainman->ActiveChain().Tip(), cache), ThresholdState::STARTED);
+                const auto vbts = checker.GetStateStatisticsFor(m_node.chainman->ActiveChain().Tip(), cache);
                 BOOST_CHECK_EQUAL(vbts.threshold, threshold(i + 1));
                 BOOST_CHECK(vbts.threshold <= th_start);
                 BOOST_CHECK(vbts.threshold >= th_end);
             }
         }
         if (LOCK(cs_main); check_activation_at_min) {
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache
-                                  .Statistics(m_node.chainman->ActiveChain().Tip(), consensus_params, deployment_id)
-                                  .threshold,
-                              th_end);
+            BOOST_CHECK_EQUAL(checker.GetStateStatisticsFor(m_node.chainman->ActiveChain().Tip(), cache).threshold, th_end);
         } else {
-            BOOST_CHECK(m_node.chainman->m_versionbitscache
-                            .Statistics(m_node.chainman->ActiveChain().Tip(), consensus_params, deployment_id)
-                            .threshold > th_end);
+            BOOST_CHECK(checker.GetStateStatisticsFor(m_node.chainman->ActiveChain().Tip(), cache).threshold > th_end);
         }
 
         // activate
@@ -179,9 +165,7 @@ struct TestChainDATSetup : public TestChainSetup
         }
         {
             LOCK(cs_main);
-            BOOST_CHECK_EQUAL(m_node.chainman->m_versionbitscache.State(m_node.chainman->ActiveChain().Tip(),
-                                                                        consensus_params, deployment_id),
-                              ThresholdState::ACTIVE);
+            BOOST_CHECK_EQUAL(checker.GetStateFor(m_node.chainman->ActiveChain().Tip(), cache), ThresholdState::ACTIVE);
         }
 
     }

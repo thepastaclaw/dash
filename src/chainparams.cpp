@@ -379,7 +379,7 @@ static void CheckPqaiFollowsV20AndV24(const Consensus::Params& consensus)
     const Consensus::BIP9Deployment& pqai{consensus.vDeployments[Consensus::DEPLOYMENT_PQAI]};
     if (pqai.nStartTime == Consensus::BIP9Deployment::NEVER_ACTIVE) return;
     const bool always_active{pqai.nStartTime == Consensus::BIP9Deployment::ALWAYS_ACTIVE};
-    const int window{static_cast<int>(pqai.nWindowSize ? pqai.nWindowSize : consensus.nMinerConfirmationWindow)};
+    const int window{static_cast<int>(pqai.period)};
     const int64_t signalled{int64_t{consensus.DeploymentHeight(Consensus::DEPLOYMENT_V20)} + 2 * int64_t{window}};
     const int64_t earliest{always_active ? 1 : std::max<int64_t>(pqai.min_activation_height, pqai.useEHF ? signalled : 0)};
     for (const auto dep : {Consensus::DEPLOYMENT_V20, Consensus::DEPLOYMENT_V24}) {

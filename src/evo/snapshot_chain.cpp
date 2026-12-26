@@ -44,6 +44,7 @@
 #include <util/translation.h>
 #include <validation.h>
 #include <versionbits.h>
+#include <versionbits_impl.h>
 
 #include <algorithm>
 #include <compare>
@@ -180,10 +181,11 @@ bool ContextUnchangedUntil(const ChainstateManager& chainman, const CBlockIndex*
     for (int pos{0}; pos < Consensus::MAX_VERSION_BITS_DEPLOYMENTS; ++pos) {
         const auto dep{static_cast<Consensus::DeploymentPos>(pos)};
         // An active or failed deployment keeps its state.
-        const auto state{chainman.VersionBitsCacheFor(base_index).State(base_index, consensus, dep)};
+        ThresholdConditionCache cache;
+        const auto state{VersionBitsConditionChecker{consensus, dep}.GetStateFor(base_index, cache)};
         if (state == ThresholdState::ACTIVE || state == ThresholdState::FAILED) continue;
         const auto& deployment{consensus.vDeployments[dep]};
-        const int64_t period{deployment.nWindowSize ? deployment.nWindowSize : int64_t{consensus.nMinerConfirmationWindow}};
+        const int64_t period{deployment.period};
         // A state is constant within a period: blocks base+1 .. target+1 share
         // one unless one of them starts a new period.
         if (period > 0 && (target_height + 1) / period != (base_height + 1) / period) return false;
