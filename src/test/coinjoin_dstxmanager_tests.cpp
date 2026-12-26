@@ -244,7 +244,7 @@ struct DSTXRelaySetup : public TestChainSetup {
         if (chainman.IsInitialBlockDownload()) chainman.JumpOutOfIbd();
 
         peer = std::make_unique<CNode>(/*id=*/0, /*sock=*/nullptr, CAddress{CService{}, NODE_NETWORK},
-                                       /*nKeyedNetGroupIn=*/0, /*nLocalHostNonceIn=*/0, CAddress{},
+                                       /*nKeyedNetGroupIn=*/0, /*nLocalHostNonceIn=*/0, CService{},
                                        /*addrNameIn=*/"", ConnectionType::INBOUND, /*inbound_onion=*/false);
         m_node.peerman->InitializeNode(*peer, NODE_NETWORK);
         peer->nVersion = PROTOCOL_VERSION;

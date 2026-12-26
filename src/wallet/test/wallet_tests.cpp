@@ -1023,7 +1023,8 @@ BOOST_FIXTURE_TEST_CASE(create_asset_lock_transaction, AssetLockTestingSetup)
     // A wallet restored from the seed and the funding coins' keys finds the
     // mined lock again in the chain. Its rescan does not move the height the
     // wallet has processed block notifications to, which here stays two
-    // blocks below the lock: the lock is still active.
+    // blocks below the lock: the lock is still active. The rescan starts at
+    // the lock's block, as it reads no further block above that height.
     {
         SecureString mnemonic, mnemonic_passphrase;
         {
@@ -1046,7 +1047,12 @@ BOOST_FIXTURE_TEST_CASE(create_asset_lock_transaction, AssetLockTestingSetup)
         AddKey(*restored, coinbaseKey);
         const auto restored_iface{interfaces::MakeWallet(context, restored)};
         BOOST_CHECK(list_fundings(*restored_iface).empty());
-        BOOST_REQUIRE(restored_iface->startRescan(/*from_genesis=*/true) == RescanStatus::SUCCESS);
+        {
+            WalletRescanReserver reserver(*restored);
+            BOOST_REQUIRE(reserver.reserve());
+            const CWallet::ScanResult result{restored->ScanForWalletTransactions(m_node.chain->getBlockHash(tx_height), tx_height, /*max_height=*/{}, reserver, /*fUpdate=*/true, /*save_progress=*/false)};
+            BOOST_REQUIRE_EQUAL(result.status, CWallet::ScanResult::SUCCESS);
+        }
         BOOST_CHECK_EQUAL(WITH_LOCK(restored->cs_wallet, return restored->GetLastBlockHeight()), tx_height - 2);
         const auto restored_fundings{list_fundings(*restored_iface)};
         BOOST_REQUIRE_EQUAL(restored_fundings.size(), 1U);

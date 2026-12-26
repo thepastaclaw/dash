@@ -263,7 +263,7 @@ static std::unique_ptr<CNode> MakePeer(NodeId id, uint32_t ipv4)
                                         /*addrIn=*/CAddress{CService{peer_in_addr, 8333}, NODE_NETWORK},
                                         /*nKeyedNetGroupIn=*/0,
                                         /*nLocalHostNonceIn=*/0,
-                                        /*addrBindIn=*/CAddress{},
+                                        /*addrBindIn=*/CService{},
                                         /*addrNameIn=*/std::string{},
                                         /*conn_type_in=*/ConnectionType::INBOUND,
                                         /*inbound_onion=*/false);

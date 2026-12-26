@@ -32,7 +32,7 @@ CNode& AddNode(ConnmanTestMsg& connman, NodeId id, ConnectionType conn_type)
                            CAddress{},
                            /*nKeyedNetGroupIn=*/0,
                            /*nLocalHostNonceIn=*/0,
-                           CAddress{},
+                           CService{},
                            /*addrNameIn=*/"",
                            conn_type,
                            /*inbound_onion=*/false};
