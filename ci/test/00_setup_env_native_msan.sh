@@ -20,15 +20,17 @@ export MSAN_AND_LIBCXX_FLAGS="${MSAN_FLAGS} ${LIBCXX_FLAGS}"
 export DEP_OPTS="DEBUG=1 NO_BDB=1 NO_QT=1 CC=clang-19 CXX=clang++-19 CFLAGS='${MSAN_FLAGS}' CXXFLAGS='${MSAN_AND_LIBCXX_FLAGS}'"
 export GOAL="install"
 # The compilers and flags come from DEP_OPTS through depends' toolchain file.
+# Setting CMAKE_{C,CXX}_FLAGS_DEBUG flags to an empty string ensures that the flags set in MSAN_FLAGS remain unaltered.
 # _FORTIFY_SOURCE is not compatible with MSAN.
-# depends' toolchain file applies its DEBUG=1 defines to Debug builds only, so
-# repeat the libc++ debug hardening mode here to keep it on in this build.
 # SECP256K1_ASM=OFF and ENABLE_BLST_ASM=OFF keep secp256k1 and blst off
 # hand-written assembly, which MSan cannot see through.
 export BITCOIN_CONFIG="\
+ -DCMAKE_BUILD_TYPE=Debug \
+ -DCMAKE_C_FLAGS_DEBUG='' \
+ -DCMAKE_CXX_FLAGS_DEBUG='' \
  -DSANITIZERS=memory -DBUILD_GUI=OFF -DWITH_BDB=OFF -DWITH_SQLITE=ON \
  -DSECP256K1_ASM=OFF -DENABLE_BLST_ASM=OFF \
- -DAPPEND_CPPFLAGS='-U_FORTIFY_SOURCE -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG' \
+ -DAPPEND_CPPFLAGS='-U_FORTIFY_SOURCE' \
 "
 export USE_MEMORY_SANITIZER="true"
 export TEST_RUNNER_TIMEOUT_FACTOR=40
