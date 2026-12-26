@@ -2075,8 +2075,8 @@ class msg_block:
     def __repr__(self):
         return "msg_block(block=%s)" % (repr(self.block))
 
-# for cases where a user needs tighter control over what is sent over the wire
-# note that the user must supply the name of the msgtype, and the data
+# Generic type to control the raw bytes sent over the wire.
+# The msgtype and the data must be provided.
 class msg_generic:
     __slots__ = ("msgtype", "data")
 
