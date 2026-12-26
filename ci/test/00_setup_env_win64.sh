@@ -18,5 +18,5 @@ export GOAL="install"
 # cross-compiling for Windows. https://sourceforge.net/p/mingw-w64/bugs/306/
 # https://github.com/mingw-w64/mingw-w64/commit/1690994f515910a31b9fb7c7bd3a52d4ba987abe
 export BITCOIN_CONFIG="-DBUILD_GUI=ON -DREDUCE_EXPORTS=ON -DENABLE_MINER=OFF \
--DAPPEND_CXXFLAGS='-Wno-return-type -Wno-error=maybe-uninitialized -Wno-error=array-bounds'"
+-DAPPEND_CXXFLAGS='-Wno-return-type -Wno-error=maybe-uninitialized'"
 export DIRECT_WINE_EXEC_TESTS=true
