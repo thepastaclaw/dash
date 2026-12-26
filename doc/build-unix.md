@@ -9,6 +9,10 @@ To Build
 
 ```sh
 cmake -B build
+```
+Run `cmake -B build -LH` to see the full list of available options.
+
+```sh
 cmake --build build    # use "-j N" for N parallel jobs
 cmake --install build  # optional
 ```
@@ -217,15 +221,6 @@ be compiled in disable-wallet mode with:
 In this case there is no dependency on SQLite or Berkeley DB.
 
 Mining is also possible in disable-wallet mode using the `getblocktemplate` RPC call.
-
-Additional Configuration Options
---------------------------
-A list of configuration options can be displayed with:
-
-```sh
-cmake -B build -LH
-```
-
 
 Setup and Build Example: Arch Linux
 -----------------------------------
