@@ -138,7 +138,7 @@ brew install python
 #### Deploy Dependencies
 
 You can deploy a `.zip` containing the Dash Core application using `cmake --build build --target deploy`.
-It is required that you have `python` installed.
+It is required that you have `python` and `zip` installed.
 
 ## Building Dash Core
 

@@ -84,7 +84,7 @@ RUN set -ex; \
 ENV UV_SYSTEM_PYTHON=1
 
 # Install Python packages
-# NOTE: if versions are changed, update ci/lint/04_install.sh
+# NOTE: if versions are changed, update ci/lint/01_install.sh
 RUN uv pip install --system --break-system-packages \
     codespell==2.2.5 \
     flake8==6.1.0 \
