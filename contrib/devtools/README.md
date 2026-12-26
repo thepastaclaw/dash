@@ -82,12 +82,12 @@ gen-manpages.py
 A small script to automatically create manpages in ../../doc/man by running the release binaries with the -help option.
 This requires help2man which can be found at: https://www.gnu.org/software/help2man/
 
-This tool can be run from any directory within the repository. It looks for
-the binaries in `build/`; to use another build directory set `BUILDDIR`. For
-example:
+This script assumes a build directory named `build` as suggested by example build documentation.
+To use it with a different build directory, set `BUILDDIR`.
+For example:
 
 ```bash
-BUILDDIR=$PWD/build contrib/devtools/gen-manpages.py
+BUILDDIR=$PWD/my-build-dir contrib/devtools/gen-manpages.py
 ```
 
 gen-dash-conf.sh
@@ -97,12 +97,12 @@ Generates a dash.conf file in `contrib/debian/examples/` by parsing the output f
 release process to include a dash.conf with the release binaries and can also be run by users to generate a file locally.
 When generating a file as part of the release process, make sure to commit the changes after running the script.
 
-This tool can be run from any directory within the repository. It looks for
-the binaries in `build/`; to use another build directory set `BUILDDIR`. For
-example:
+This script assumes a build directory named `build` as suggested by example build documentation.
+To use it with a different build directory, set `BUILDDIR`.
+For example:
 
 ```bash
-BUILDDIR=$PWD/build contrib/devtools/gen-dash-conf.sh
+BUILDDIR=$PWD/my-build-dir contrib/devtools/gen-dash-conf.sh
 ```
 
 github-merge.py
