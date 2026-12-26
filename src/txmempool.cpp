@@ -996,7 +996,7 @@ void CTxMemPool::removeConflicts(const CTransaction &tx)
         auto it = mapNextTx.find(txin.prevout);
         if (it != mapNextTx.end()) {
             const CTransaction &txConflict = *it->second;
-            if (txConflict != tx)
+            if (Assume(txConflict.GetHash() != tx.GetHash()))
             {
                 if (txConflict.nType == TRANSACTION_PROVIDER_REGISTER) {
                     // Remove all other protxes which refer to this protx
