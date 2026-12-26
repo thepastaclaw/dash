@@ -65,7 +65,7 @@ constexpr std::array<Consensus::LLMQType, 5> ALL_LLMQ_TYPES{
 void initialize_llmq_messages()
 {
     static const auto testing_setup = MakeNoLogFileContext<const TestingSetup>(ChainType::REGTEST,
-                                                                               {"-txreconciliation"});
+                                                                               {.extra_args = {"-txreconciliation"}});
     g_setup = testing_setup.get();
     Assert(g_setup->m_node.mn_metaman->LoadCache(/*load_cache=*/false));
     g_setup->m_node.peerman->AddExtraHandler(std::make_unique<llmq::NetDKGStub>(g_setup->m_node.peerman.get()));

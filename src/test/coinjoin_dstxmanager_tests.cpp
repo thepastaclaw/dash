@@ -218,7 +218,7 @@ struct DSTXRelaySetup : public TestChainSetup {
     std::unique_ptr<CNode> peer;
 
     DSTXRelaySetup() :
-        TestChainSetup(/*num_blocks=*/107, ChainType::REGTEST, {"-dip3params=109:500"})
+        TestChainSetup(/*num_blocks=*/107, ChainType::REGTEST, {.extra_args = {"-dip3params=109:500"}})
     {
         utxos = BuildSimpleUtxoMap(m_coinbase_txns);
         MineBlock({});

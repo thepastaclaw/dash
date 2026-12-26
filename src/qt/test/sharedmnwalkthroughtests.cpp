@@ -355,7 +355,7 @@ void SharedMnWalkthroughTests::initTestCase()
 
 void SharedMnWalkthroughTests::walkthrough()
 {
-    RegTestingSetup test{{"-testactivationheight=v24@432"}};
+    RegTestingSetup test{{.extra_args = {"-testactivationheight=v24@432"}}};
     m_node.setContext(&test.m_node);
     WalletContext& context{*m_node.walletLoader().context()};
     ModalPilot pilot;

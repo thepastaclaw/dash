@@ -65,7 +65,8 @@ const TestingSetup* g_setup;
 void initialize_special_tx_validation()
 {
     static const auto testing_setup = MakeNoLogFileContext<const TestingSetup>(
-        ChainType::REGTEST, {"-dip3params=2:2", "-testactivationheight=v20@2", "-testactivationheight=mn_rr@2"});
+        ChainType::REGTEST,
+        {.extra_args = {"-dip3params=2:2", "-testactivationheight=v20@2", "-testactivationheight=mn_rr@2"}});
     g_setup = testing_setup.get();
     for (int i = 0; i < 3; ++i) {
         MineBlock(g_setup->m_node, CScript() << OP_TRUE);

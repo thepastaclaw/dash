@@ -1837,7 +1837,7 @@ struct SnapshotActivationChainSetup : public TestChainSetup {
     SnapshotActivationChainSetup() :
         TestChainSetup{102,
                        ChainType::REGTEST,
-                       {"-dip3params=2:2", "-testactivationheight=v20@2", "-testactivationheight=mn_rr@2"}}
+                       {.extra_args = {"-dip3params=2:2", "-testactivationheight=v20@2", "-testactivationheight=mn_rr@2"}}}
     {
     }
 };
@@ -1860,7 +1860,7 @@ struct EvoSnapshotChainSetup : public TestChainSetup {
     EvoSnapshotChainSetup() :
         TestChainSetup{102,
                        ChainType::REGTEST,
-                       {"-dip3params=2:2", "-testactivationheight=v20@2", "-testactivationheight=mn_rr@2"}}
+                       {.extra_args = {"-dip3params=2:2", "-testactivationheight=v20@2", "-testactivationheight=mn_rr@2"}}}
     {
         mineBlocks(98);
         BOOST_REQUIRE(&Params().GetConsensus() == &m_node.chainman->GetConsensus());
@@ -2463,7 +2463,7 @@ struct CreditWindowLateV20Setup : public TestChainSetup {
     CreditWindowLateV20Setup() :
         TestChainSetup{104,
                        ChainType::REGTEST,
-                       {"-dip3params=2:2", "-testactivationheight=v20@150", "-testactivationheight=mn_rr@150"}}
+                       {.extra_args = {"-dip3params=2:2", "-testactivationheight=v20@150", "-testactivationheight=mn_rr@150"}}}
     {
         mineBlocks(226);
         m_restorer.Get().llmqs = {evo::SnapshotLLMQParams(Consensus::LLMQType::LLMQ_TEST)};
@@ -2790,9 +2790,9 @@ struct BlockSizeSnapshotSetup : public TestChainSetup {
     BlockSizeSnapshotSetup() :
         TestChainSetup{124,
                        ChainType::REGTEST,
-                       {"-dip3params=109:120", "-testactivationheight=v19@130", "-testactivationheight=v20@130",
-                        "-testactivationheight=mn_rr@141", "-testactivationheight=v24@140",
-                        "-vbparams=pqai:1598888070:9999999999:150:1:1:1:5:0", "-adaptiveblocksizeparams=8000000:20:20"}}
+                       {.extra_args = {"-dip3params=109:120", "-testactivationheight=v19@130", "-testactivationheight=v20@130",
+                                       "-testactivationheight=mn_rr@141", "-testactivationheight=v24@140",
+                                       "-vbparams=pqai:1598888070:9999999999:150:1:1:1:5:0", "-adaptiveblocksizeparams=8000000:20:20"}}}
     {
         mineBlocks(36);
     }
