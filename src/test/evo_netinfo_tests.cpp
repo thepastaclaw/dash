@@ -58,6 +58,12 @@ static const std::vector<TestEntry> addr_vals_main{
     // - Non-mainnet port on mainnet causes failure in MnNetInfo
     // - ExtNetInfo is indifferent to choice of port unless it's a bad port which 9998 isn't
     {{NetInfoPurpose::CORE_P2P, "1.1.1.1:9998"}, NetInfoStatus::BadPort, NetInfoStatus::Success},
+    // - Ports added to IsBadPort() after v24 activation remain valid in ExtNetInfo
+    {{NetInfoPurpose::CORE_P2P, "1.1.1.1:3306"}, NetInfoStatus::BadPort, NetInfoStatus::Success},
+    {{NetInfoPurpose::CORE_P2P, "1.1.1.1:3389"}, NetInfoStatus::BadPort, NetInfoStatus::Success},
+    {{NetInfoPurpose::CORE_P2P, "1.1.1.1:5432"}, NetInfoStatus::BadPort, NetInfoStatus::Success},
+    {{NetInfoPurpose::CORE_P2P, "1.1.1.1:5900"}, NetInfoStatus::BadPort, NetInfoStatus::Success},
+    {{NetInfoPurpose::CORE_P2P, "1.1.1.1:27017"}, NetInfoStatus::BadPort, NetInfoStatus::Success},
     // Internal and private addresses not allowed on mainnet
     {{NetInfoPurpose::CORE_P2P, "127.0.0.1:9999"}, NetInfoStatus::NotRoutable, NetInfoStatus::NotRoutable},
     {{NetInfoPurpose::CORE_P2P, "10.0.0.1:9999"}, NetInfoStatus::NotRoutable, NetInfoStatus::NotRoutable},
