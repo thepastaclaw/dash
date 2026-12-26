@@ -1042,7 +1042,7 @@ struct RotationChainSetup : public TestChainSetup {
     explicit RotationChainSetup(const std::vector<const char*>& activation = {"-testactivationheight=v19@109",
                                                                               "-testactivationheight=v20@109",
                                                                               "-testactivationheight=mn_rr@109"}) :
-        TestChainSetup(103, ChainType::REGTEST, Cat(std::vector<const char*>{"-dip3params=100:500"}, activation)),
+        TestChainSetup(103, ChainType::REGTEST, {.extra_args = Cat(std::vector<const char*>{"-dip3params=100:500"}, activation)}),
         chainman(*Assert(m_node.chainman)),
         dmnman(*Assert(m_node.chainman)->ActiveEvo().dmnman),
         qsnapman(*Assert(m_node.chainman)->ActiveEvo().qsnapman),

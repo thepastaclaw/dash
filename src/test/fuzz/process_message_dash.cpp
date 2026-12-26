@@ -58,8 +58,8 @@ struct FuzzCollateralSource final : public governance::CollateralSource {
 struct DashMessageTestingSetup : public TestingSetup {
     FuzzCollateralSource m_collateral;
 
-    DashMessageTestingSetup(const ChainType chain_type, const std::vector<const char*>& extra_args) :
-        TestingSetup{chain_type, extra_args}
+    DashMessageTestingSetup(const ChainType chain_type, const TestOpts& opts) :
+        TestingSetup{chain_type, opts}
     {
         Assert(m_node.mn_metaman->LoadCache(/*load_cache=*/false));
         Assert(m_node.netfulfilledman->LoadCache(/*load_cache=*/false));
@@ -143,7 +143,7 @@ void initialize_process_message_dash()
     }
 
     static const auto testing_setup = MakeNoLogFileContext<const DashMessageTestingSetup>(ChainType::REGTEST,
-                                                                                          {"-txreconciliation"});
+                                                                                          {.extra_args = {"-txreconciliation"}});
     g_setup = testing_setup.get();
 
     for (int i = 0; i < 4; ++i) {

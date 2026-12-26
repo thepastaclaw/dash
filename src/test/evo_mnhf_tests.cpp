@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(verify_mnhf_specialtx_tests)
  */
 struct MnhfBitReuseSetup : public RegTestingSetup {
     MnhfBitReuseSetup()
-        : RegTestingSetup{{"-vbparams=testdummy:2000000000:9223372036854775807:0:250:200:150:5:1"}}
+        : RegTestingSetup{{.extra_args = {"-vbparams=testdummy:2000000000:9223372036854775807:0:250:200:150:5:1"}}}
     {
     }
 };
@@ -154,8 +154,8 @@ BOOST_FIXTURE_TEST_CASE(mnhf_bit_reuse_reindex_tests, MnhfBitReuseSetup)
 
 struct V20FromGenesisSetup : public RegTestingSetup {
     V20FromGenesisSetup() :
-        RegTestingSetup{{"-dip3params=0:0", "-testactivationheight=v19@0", "-testactivationheight=v20@0",
-                         "-testactivationheight=mn_rr@0"}}
+        RegTestingSetup{{.extra_args = {"-dip3params=0:0", "-testactivationheight=v19@0", "-testactivationheight=v20@0",
+                                        "-testactivationheight=mn_rr@0"}}}
     {
     }
 };

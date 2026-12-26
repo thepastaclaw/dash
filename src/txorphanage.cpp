@@ -21,8 +21,6 @@ static constexpr auto ORPHAN_TX_EXPIRE_INTERVAL{5min};
 
 bool TxOrphanage::AddTx(const CTransactionRef& tx, NodeId peer)
 {
-    LOCK(m_mutex);
-
     const Txid& hash = tx->GetHash();
     if (m_orphans.count(hash))
         return false;
@@ -60,13 +58,6 @@ bool TxOrphanage::AddTx(const CTransactionRef& tx, NodeId peer)
 
 int TxOrphanage::EraseTx(const Txid& txid)
 {
-    LOCK(m_mutex);
-    return EraseTxNoLock(txid);
-}
-
-int TxOrphanage::EraseTxNoLock(const Txid& txid)
-{
-    AssertLockHeld(m_mutex);
     std::map<Txid, OrphanTx>::iterator it = m_orphans.find(txid);
     if (it == m_orphans.end())
         return 0;
@@ -102,8 +93,6 @@ int TxOrphanage::EraseTxNoLock(const Txid& txid)
 
 void TxOrphanage::EraseForPeer(NodeId peer)
 {
-    LOCK(m_mutex);
-
     m_peer_work_set.erase(peer);
 
     int nErased = 0;
@@ -113,7 +102,7 @@ void TxOrphanage::EraseForPeer(NodeId peer)
         std::map<Txid, OrphanTx>::iterator maybeErase = iter++; // increment to avoid iterator becoming invalid
         if (maybeErase->second.fromPeer == peer)
         {
-            nErased += EraseTxNoLock(maybeErase->second.tx->GetHash());
+            nErased += EraseTx(maybeErase->second.tx->GetHash());
         }
     }
     if (nErased > 0) LogPrint(BCLog::TXPACKAGES, "Erased %d orphan tx from peer=%d\n", nErased, peer);
@@ -121,8 +110,6 @@ void TxOrphanage::EraseForPeer(NodeId peer)
 
 void TxOrphanage::LimitOrphans(unsigned int max_orphans_size, FastRandomContext& rng)
 {
-    LOCK(m_mutex);
-
     unsigned int nEvicted = 0;
     auto nNow{Now<NodeSeconds>()};
     if (m_next_sweep <= nNow) {
@@ -134,7 +121,7 @@ void TxOrphanage::LimitOrphans(unsigned int max_orphans_size, FastRandomContext&
         {
             std::map<Txid, OrphanTx>::iterator maybeErase = iter++;
             if (maybeErase->second.nTimeExpire <= nNow) {
-                nErased += EraseTxNoLock(maybeErase->second.tx->GetHash());
+                nErased += EraseTx(maybeErase->second.tx->GetHash());
             } else {
                 nMinExpTime = std::min(maybeErase->second.nTimeExpire, nMinExpTime);
             }
@@ -147,7 +134,7 @@ void TxOrphanage::LimitOrphans(unsigned int max_orphans_size, FastRandomContext&
     {
         // Evict a random orphan:
         size_t randompos = rng.randrange(m_orphan_list.size());
-        EraseTxNoLock(m_orphan_list[randompos]->first);
+        EraseTx(m_orphan_list[randompos]->first);
         ++nEvicted;
     }
     if (nEvicted > 0) LogPrint(BCLog::TXPACKAGES, "orphanage overflow, removed %u tx\n", nEvicted);
@@ -155,9 +142,6 @@ void TxOrphanage::LimitOrphans(unsigned int max_orphans_size, FastRandomContext&
 
 void TxOrphanage::AddChildrenToWorkSet(const CTransaction& tx)
 {
-    LOCK(m_mutex);
-
-
     for (unsigned int i = 0; i < tx.vout.size(); i++) {
         const auto it_by_prev = m_outpoint_to_orphan_it.find(COutPoint(tx.GetHash(), i));
         if (it_by_prev != m_outpoint_to_orphan_it.end()) {
@@ -176,14 +160,11 @@ void TxOrphanage::AddChildrenToWorkSet(const CTransaction& tx)
 
 bool TxOrphanage::HaveTx(const uint256& txid) const
 {
-    LOCK(m_mutex);
     return m_orphans.count(Txid::FromUint256(txid));
 }
 
 CTransactionRef TxOrphanage::GetTxToReconsider(NodeId peer)
 {
-    LOCK(m_mutex);
-
     auto work_set_it = m_peer_work_set.find(peer);
     if (work_set_it != m_peer_work_set.end()) {
         auto& work_set = work_set_it->second;
@@ -202,8 +183,6 @@ CTransactionRef TxOrphanage::GetTxToReconsider(NodeId peer)
 
 void TxOrphanage::SetCandidatesByBlock(const CBlock& block)
 {
-    AssertLockNotHeld(m_mutex);
-    LOCK(m_mutex);
     // Clear previous block-based candidates (attributed to peer -1).
     // As these candidates are generated from a block, they have no peer to attribute it to,
     // so we use NodeId -1 for this reason.
@@ -225,8 +204,6 @@ void TxOrphanage::SetCandidatesByBlock(const CBlock& block)
 
 bool TxOrphanage::HaveTxToReconsider(NodeId peer)
 {
-    LOCK(m_mutex);
-
     auto work_set_it = m_peer_work_set.find(peer);
     if (work_set_it != m_peer_work_set.end()) {
         auto& work_set = work_set_it->second;
@@ -237,8 +214,6 @@ bool TxOrphanage::HaveTxToReconsider(NodeId peer)
 
 void TxOrphanage::EraseForBlock(const CBlock& block)
 {
-    LOCK(m_mutex);
-
     std::vector<Txid> vOrphanErase;
 
     for (const CTransactionRef& ptx : block.vtx) {
@@ -260,7 +235,7 @@ void TxOrphanage::EraseForBlock(const CBlock& block)
     if (vOrphanErase.size()) {
         int nErased = 0;
         for (const auto& orphanHash : vOrphanErase) {
-            nErased += EraseTxNoLock(orphanHash);
+            nErased += EraseTx(orphanHash);
         }
         LogPrint(BCLog::TXPACKAGES, "Erased %d orphan tx included or conflicted by block\n", nErased);
     }
@@ -268,7 +243,6 @@ void TxOrphanage::EraseForBlock(const CBlock& block)
 
 bool TxOrphanage::HaveMoreWork(NodeId peer)
 {
-    LOCK(m_mutex);
     auto it = m_peer_work_set.find(peer);
     return it != m_peer_work_set.end() && !it->second.empty();
 }

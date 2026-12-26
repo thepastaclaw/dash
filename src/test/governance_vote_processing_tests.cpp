@@ -139,7 +139,7 @@ struct GovernanceVoteSetup : public TestChainSetup {
     std::string proposal_payment_address;
 
     explicit GovernanceVoteSetup(const std::vector<const char*>& extra_args = {"-dip3params=109:500"}) :
-        TestChainSetup(DIP3_ACTIVATION_HEIGHT - 2, ChainType::REGTEST, extra_args)
+        TestChainSetup(DIP3_ACTIVATION_HEIGHT - 2, ChainType::REGTEST, {.extra_args = extra_args})
     {
         // A failed BOOST_REQUIRE below throws, and a throwing constructor means no destructor runs.
         // Tear the globals down by hand so one broken invariant here doesn't leave a live tx index
