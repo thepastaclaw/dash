@@ -161,12 +161,6 @@ else()
   set(WITH_USDT ON CACHE BOOL "")
 endif()
 
-if("@no_harden@")
-  set(ENABLE_HARDENING OFF CACHE BOOL "")
-else()
-  set(ENABLE_HARDENING ON CACHE BOOL "")
-endif()
-
 if(NOT "@platform_gui@" STREQUAL "")
   set(ENABLE_PLATFORM_GUI ON CACHE BOOL "")
 else()
