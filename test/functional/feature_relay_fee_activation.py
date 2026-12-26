@@ -26,7 +26,7 @@ class RelayFeeActivationTest(DashTestFramework):
 
     def set_test_params(self):
         # relay_fee is NEVER_ACTIVE on regtest, this opens its window: masternodes sign the signal once a quorum exists
-        extra_args = [["-vbparams=relay_fee:0:999999999999:0:4:4:4:5:1"]] * 2
+        extra_args = [["-vbparams=relay_fee:0:999999999999:0:4:4:4:5:1", "-deprecatedrpc=settxfee"]] * 2
         self.set_dash_test_params(2, 1, extra_args=extra_args)
         self.set_dash_llmq_test_params(1, 1)
 

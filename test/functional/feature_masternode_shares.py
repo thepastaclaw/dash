@@ -482,7 +482,7 @@ class MasternodeSharesTest(DashTestFramework):
                 result, = wallet.importdescriptors([{"desc": descsum_create(f"pkh({owner_wif})"), "timestamp": "now"}])
                 assert_equal(result["success"], True)
             else:
-                wallet.importprivkey(owner_wif, "", False)
+                wallet.importprivkey(owner_wif, label="", rescan=False)
             owner_keys.append(owner_key)
             shares.append({"amount": amount * COIN, "refundAddress": refund,
                            "ownerAddress": key_to_p2pkh(owner_pubkey.hex()),
