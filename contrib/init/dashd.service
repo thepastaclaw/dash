@@ -25,8 +25,7 @@ ExecStart=/usr/bin/dashd -pid=/run/dashd/dashd.pid \
                             -shutdownnotify='systemd-notify --stopping'
 
 # Make sure the config directory is readable by the service user
-PermissionsStartOnly=true
-ExecStartPre=/bin/chgrp dashcore /etc/dash
+ExecStartPre=!/bin/chgrp dashcore /etc/dash
 
 # Process management
 ####################
@@ -44,7 +43,6 @@ TimeoutStopSec=600
 
 # Run as dashcore:dashcore
 User=dashcore
-Group=dashcore
 
 # /run/dashd
 RuntimeDirectory=dashd
