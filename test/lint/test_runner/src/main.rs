@@ -186,7 +186,7 @@ fn lint_subtree() -> LintResult {
 
 fn lint_py_mut_arg_default() -> LintResult {
     let bin_name = "ruff";
-    let checks = ["B006", "B008"]
+    let checks = ["B006", "B008", "PLE"]
         .iter()
         .map(|c| format!("--select={}", c))
         .collect::<Vec<_>>();
