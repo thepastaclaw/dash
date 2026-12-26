@@ -286,6 +286,7 @@ add_executable(bitcoin-qt
 set_target_properties(bitcoin-qt PROPERTIES OUTPUT_NAME dash-qt)
 
 add_windows_resources(bitcoin-qt res/dash-qt-res.rc)
+add_windows_application_manifest(bitcoin-qt)
 
 target_link_libraries(bitcoin-qt
   core_interface
