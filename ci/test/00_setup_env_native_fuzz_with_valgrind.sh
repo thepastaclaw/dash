@@ -24,3 +24,4 @@ export BITCOIN_CONFIG="\
  -DCMAKE_CXX_FLAGS='-gdwarf-4' \
 "
 export CCACHE_MAXSIZE=200M
+export LLVM_SYMBOLIZER_PATH="/usr/bin/llvm-symbolizer-19"
