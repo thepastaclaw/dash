@@ -4,7 +4,7 @@ _This document describes usage of the multiprocess feature. For design informati
 
 ## Build Option
 
-On unix systems, the `-DENABLE_IPC=ON` option can be passed to CMake to build `dash-node` alongside `dashd`, and `dash-gui` alongside `dash-qt` when the GUI is enabled.
+On Unix systems, the `-DENABLE_IPC=ON` build option can be passed to build the supplemental `dash-node` and `dash-gui` multiprocess executables.
 
 ## Debugging
 
@@ -26,12 +26,10 @@ HOST_PLATFORM="x86_64-pc-linux-gnu"
 cmake -B build --toolchain=depends/$HOST_PLATFORM/toolchain.cmake
 cmake --build build
 build/src/dash-node -regtest -printtoconsole -debug=ipc
-DASHD=dash-node build/test/functional/test_runner.py
+DASHD=$(pwd)/build/src/dash-node build/test/functional/test_runner.py
 ```
 
-The toolchain file supplies settings and library locations from depends, so there
-is no need to pass `-DENABLE_IPC=ON` separately when using the depends
-system (it is controlled by the `MULTIPROCESS=1` option).
+The `cmake` build will pick up settings and library locations from the depends directory, so there is no need to pass `-DENABLE_IPC=ON` as a separate flag when using the depends system (it's controlled by the `MULTIPROCESS=1` option).
 
 ### Cross-compiling
 
