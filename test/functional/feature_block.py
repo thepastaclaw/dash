@@ -117,6 +117,7 @@ class FullBlockTest(BitcoinTestFramework):
             '-testactivationheight=dip0001@2000',
             '-testactivationheight=v20@2000',
             '-testactivationheight=mn_rr@2000',
+            '-par=1', # Until https://github.com/bitcoin/bitcoin/issues/30960 is fixed
         ]]
 
     def setup_nodes(self):

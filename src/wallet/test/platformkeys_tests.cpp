@@ -348,8 +348,8 @@ struct FriendshipWalletSetup : public TestChain100Setup {
         FlatSigningProvider provider;
         std::string error;
         auto parsed{Parse("pkh(" + EncodeExtKey(root) + "/*)", provider, error, /*require_checksum=*/false)};
-        BOOST_REQUIRE_MESSAGE(parsed, error);
-        WalletDescriptor descriptor(std::move(parsed), /*creation_time=*/0, /*range_start=*/0,
+        BOOST_REQUIRE_MESSAGE(!parsed.empty(), error);
+        WalletDescriptor descriptor(std::move(parsed.at(0)), /*creation_time=*/0, /*range_start=*/0,
                                     /*range_end=*/10, /*next_index=*/0);
         {
             LOCK(wallet->cs_wallet);
@@ -546,8 +546,8 @@ BOOST_FIXTURE_TEST_CASE(platform_key_source_includes_chaincode, Dip14WalletSetup
     FlatSigningProvider provider;
     std::string error;
     auto parsed{Parse("pkh(" + EncodeExtKey(alternate) + "/*)", provider, error, /*require_checksum=*/false)};
-    BOOST_REQUIRE_MESSAGE(parsed, error);
-    WalletDescriptor descriptor(std::move(parsed), /*creation_time=*/0, /*range_start=*/0,
+    BOOST_REQUIRE_MESSAGE(!parsed.empty(), error);
+    WalletDescriptor descriptor(std::move(parsed.at(0)), /*creation_time=*/0, /*range_start=*/0,
                                 /*range_end=*/10, /*next_index=*/0);
     {
         LOCK(m_wallet->cs_wallet);
@@ -581,8 +581,8 @@ BOOST_FIXTURE_TEST_CASE(invalid_mnemonic_does_not_change_platform_keys, Friendsh
     FlatSigningProvider provider;
     std::string error;
     auto parsed = Parse("pkh(" + EncodeExtKey(master) + "/*)", provider, error, /*require_checksum=*/false);
-    BOOST_REQUIRE_MESSAGE(parsed, error);
-    WalletDescriptor descriptor(std::move(parsed), /*creation_time=*/0, /*range_start=*/0,
+    BOOST_REQUIRE_MESSAGE(!parsed.empty(), error);
+    WalletDescriptor descriptor(std::move(parsed.at(0)), /*creation_time=*/0, /*range_start=*/0,
                                 /*range_end=*/10, /*next_index=*/0);
     {
         LOCK(wallet->cs_wallet);

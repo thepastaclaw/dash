@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <key.h>
+#include <key_io.h>
 #include <test/util/setup_common.h>
 #include <script/solver.h>
 #include <wallet/scriptpubkeyman.h>
@@ -42,6 +43,28 @@ BOOST_AUTO_TEST_CASE(CanProvide)
     BOOST_CHECK(!keyman.CanProvide(p2sh_script, data));
     keyman.AddCScript(multisig_script);
     BOOST_CHECK(keyman.CanProvide(p2sh_script, data));
+}
+
+BOOST_AUTO_TEST_CASE(DescriptorScriptPubKeyManTests)
+{
+    std::unique_ptr<interfaces::Chain>& chain = m_node.chain;
+
+    CWallet keystore(chain.get(), "", CreateMockableWalletDatabase());
+
+    // Verify that a SigningProvider for a pubkey is only returned if its corresponding private key is available
+    auto key_spendable = GenerateRandomKey();
+    std::string desc_str = "pkh(" + EncodeSecret(key_spendable) + ")";
+    auto spk_man1 = dynamic_cast<DescriptorScriptPubKeyMan*>(CreateDescriptor(keystore, desc_str, true));
+    BOOST_CHECK(spk_man1 != nullptr);
+    auto signprov_spendable = spk_man1->GetSigningProvider(key_spendable.GetPubKey());
+    BOOST_CHECK(signprov_spendable != nullptr);
+
+    auto pubkey_unspendable = GenerateRandomKey().GetPubKey();
+    desc_str = "pkh(" + HexStr(pubkey_unspendable) + ")";
+    auto spk_man2 = dynamic_cast<DescriptorScriptPubKeyMan*>(CreateDescriptor(keystore, desc_str, true));
+    BOOST_CHECK(spk_man2 != nullptr);
+    auto signprov_unspendable = spk_man2->GetSigningProvider(pubkey_unspendable);
+    BOOST_CHECK(signprov_unspendable == nullptr);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

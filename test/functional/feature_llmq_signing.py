@@ -290,7 +290,7 @@ class LLMQSigningTest(DashTestFramework):
             def all_members_have_signature():
                 self.bump_mocktime(1)
                 return all(node.quorum('hasrecsig', 106, request_id, message) for node in members)
-            self.wait_until(all_members_have_signature, sleep=1)
+            self.wait_until(all_members_have_signature, check_interval=1)
 
         for node in members[:2]:
             assert node.quorum('platformsign', request_id, first_message, quorum_hash)

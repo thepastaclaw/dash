@@ -410,7 +410,7 @@ class InstantSendTest(DashTestFramework):
         def late_tx_arrived():
             self.bump_mocktime(1)
             return late_id in small.getrawmempool()
-        self.wait_until(late_tx_arrived, sleep=0.5)
+        self.wait_until(late_tx_arrived, check_interval=0.5)
         self.wait_until(lambda: small.getrawtransaction(late_id, True)["instantlock_internal"])
         assert_greater_than(small.getmempoolinfo()["mempoolminfee"], relayfee)
 
