@@ -1452,7 +1452,9 @@ BOOST_AUTO_TEST_CASE(srd_tests)
     }
 
     {
-        const auto& res = SelectCoinsSRDResult(25.33L * COIN, dummy_params, m_node, /*max_weight=*/10000, [&](CWallet& wallet) {
+        // Test that SRD result does not exceed the max weight
+        int max_selection_weight = 2500; // B
+        const auto& res = SelectCoinsSRDResult(25.33L * COIN, dummy_params, m_node, max_selection_weight, [&](CWallet& wallet) {
             CoinsResult available_coins;
             for (int j = 0; j < 60; ++j) {
                 add_coin(available_coins, wallet, CAmount(0.33 * COIN), CFeeRate(0), 144, false, 0, true, 68);
@@ -1463,6 +1465,7 @@ BOOST_AUTO_TEST_CASE(srd_tests)
             return available_coins;
         });
         BOOST_CHECK(res);
+        BOOST_CHECK(res->GetWeight() <= max_selection_weight);
     }
 }
 
