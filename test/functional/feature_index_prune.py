@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# Copyright (c) 2020-2022 The Bitcoin Core developers
+# Copyright (c) 2020-present The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test indices in conjunction with prune."""
+import concurrent.futures
 import os
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
@@ -29,6 +30,22 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
             [] + DEPLOYMENT_ARGS,
         ]
 
+    def setup_network(self):
+        self.setup_nodes()  # No P2P connection, so that linear_sync works
+
+    def linear_sync(self, node_from, *, height_from=None):
+        # Linear sync over RPC, because P2P sync may not be linear
+        to_height = node_from.getblockcount()
+        if height_from is None:
+            height_from = min([n.getblockcount() for n in self.nodes]) + 1
+        with concurrent.futures.ThreadPoolExecutor(max_workers=self.num_nodes) as rpc_threads:
+            for i in range(height_from, to_height + 1):
+                b = node_from.getblock(blockhash=node_from.getblockhash(i), verbosity=0)
+                list(rpc_threads.map(lambda n: n.submitblock(b), self.nodes))
+
+    def generate(self, node, num_blocks, sync_fun=None):
+        return super().generate(node, num_blocks, sync_fun=sync_fun or (lambda: self.linear_sync(node)))
+
     def sync_index(self, height):
         # The governance collateral index always runs
         expected_gov = {
@@ -52,22 +69,9 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
         }
         self.wait_until(lambda: self.nodes[3].getindexinfo() == {**expected_gov, **expected_timestamp})
 
-    def reconnect_nodes(self):
-        self.connect_nodes(0,1)
-        self.connect_nodes(0,2)
-        self.connect_nodes(0,3)
-        self.connect_nodes(0,4)
-
-    def mine_batches(self, blocks):
-        n = blocks // 250
-        for _ in range(n):
-            self.generate(self.nodes[0], 250)
-        self.generate(self.nodes[0], blocks % 250)
-
     def restart_without_indices(self):
         for i in range(4):
             self.restart_node(i, extra_args=PRUNE_ARGS + DEPLOYMENT_ARGS)
-        self.reconnect_nodes()
 
     def assert_timestampindex_covers(self, height):
         # Timestamps are not strictly monotonic on regtest, so probe a small
@@ -91,7 +95,7 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
             assert node.gettxoutsetinfo(hash_type="muhash", hash_or_height=tip)['muhash']
         self.assert_timestampindex_covers(height=200)
 
-        self.mine_batches(500)
+        self.generate(self.nodes[0], 500)
         self.sync_index(height=700)
 
         self.log.info("prune some blocks")
@@ -132,7 +136,7 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
             msg = "Querying specific block heights requires coinstatsindex"
             assert_raises_rpc_error(-8, msg, node.gettxoutsetinfo, "muhash", height_hash)
 
-        self.mine_batches(749)
+        self.generate(self.nodes[0], 749)
 
         self.log.info("prune exactly up to the indices best blocks while the indices are disabled")
         for i in range(4):
@@ -146,7 +150,7 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
 
         self.log.info("prune further than the indices best blocks while the indices are disabled")
         self.restart_without_indices()
-        self.mine_batches(1000)
+        self.generate(self.nodes[0], 1000)
 
         for i in range(4):
             pruneheight_3 = self.nodes[i].pruneblockchain(2000)
@@ -164,12 +168,10 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
 
         self.log.info("make sure the nodes start again with the indices and an additional -reindex arg")
         for i in range(4):
-            restart_args = self.extra_args[i]+["-reindex"]
+            restart_args = self.extra_args[i] + ["-reindex"]
             self.restart_node(i, extra_args=restart_args)
-            # The nodes need to be reconnected to the non-pruning node upon restart, otherwise they will be stuck
-            self.connect_nodes(i, 4)
 
-        self.sync_blocks(timeout=300)
+        self.linear_sync(self.nodes[4])
         self.sync_index(height=2500)
 
         for node in [self.nodes[0], self.nodes[1], self.nodes[3]]:
@@ -180,7 +182,7 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
         self.log.info("ensure that prune locks don't prevent indices from failing in a reorg scenario")
         with self.nodes[0].assert_debug_log(['basic block filter index prune lock moved back to 2480']):
             self.nodes[4].invalidateblock(self.nodes[0].getblockhash(2480))
-            self.generate(self.nodes[4], 30)
+            self.generate(self.nodes[4], 30, sync_fun=lambda: self.linear_sync(self.nodes[4], height_from=2480))
 
         for idx in range(self.num_nodes):
             self.nodes[idx].stop_node()
