@@ -19,6 +19,7 @@ from .messages import (
 from .crypto.ripemd160 import ripemd160
 
 MAX_SCRIPT_ELEMENT_SIZE = 520
+MAX_SCRIPT_SIZE = 10000
 def hash160(s):
     return ripemd160(sha256(s))
 
