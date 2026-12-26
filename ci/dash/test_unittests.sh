@@ -11,7 +11,7 @@ set -e
 
 source ./ci/dash/matrix.sh
 
-if [ "$RUN_UNIT_TESTS" != "true" ] && [ "$RUN_UNIT_TESTS_SEQUENTIAL" != "true" ]; then
+if [ "$RUN_UNIT_TESTS" != "true" ]; then
   echo "Skipping unit tests"
   exit 0
 fi
@@ -33,11 +33,7 @@ mkdir -p "$WINEPREFIX"
 
 if [ "$DIRECT_WINE_EXEC_TESTS" = "true" ]; then
   # Inside Docker, binfmt isn't working so we can't trust in make invoking windows binaries correctly
-  wine ./src/test/test_dash.exe
+  wine ./src/test/test_dash.exe  # Intentionally run sequentially here, to catch test case failures caused by dirty global state from prior test cases.
 else
-  if [ "$RUN_UNIT_TESTS_SEQUENTIAL" = "true" ]; then
-    ./src/test/test_dash --catch_system_errors=no -l test_suite
-  else
-      QT_QPA_PLATFORM=minimal ctest "$MAKEJOBS" --output-on-failure
-  fi
+  QT_QPA_PLATFORM=minimal ctest "$MAKEJOBS" --output-on-failure
 fi
