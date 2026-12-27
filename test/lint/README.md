@@ -134,7 +134,7 @@ maintained:
 * for `src/leveldb`: https://github.com/bitcoin-core/leveldb-subtree.git (branch bitcoin-fork)
 * for `src/crypto/ctaes`: https://github.com/bitcoin-core/ctaes.git (branch master)
 * for `src/crc32c`: https://github.com/bitcoin-core/crc32c-subtree.git (branch bitcoin-fork)
-* for `src/minisketch`: https://github.com/sipa/minisketch.git (branch master)
+* for `src/minisketch`: https://github.com/bitcoin-core/minisketch.git (branch master)
 * for `src/blst`: https://github.com/dashpay/blst.git (branch dash-subtree)
 * for `src/bls24`: https://github.com/dashpay/bls24.git (branch main)
 * for `src/immer`: https://github.com/arximboldi/immer.git (branch master)
