@@ -17,6 +17,7 @@
 #include <optional>
 #include <span>
 #include <stddef.h>
+#include <utility>
 
 namespace {
 //! The points that valid objects hold, as the library takes them

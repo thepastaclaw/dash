@@ -175,7 +175,7 @@ public:
 
     [[nodiscard]] int CountValidMembers() const
     {
-        return int(std::count(validMembers.begin(), validMembers.end(), true));
+        return static_cast<int>(std::count(validMembers.begin(), validMembers.end(), true));
     }
 
 public:

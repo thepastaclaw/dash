@@ -18,9 +18,9 @@ export GOAL="install"
 export BITCOIN_CONFIG="\
  -DBUILD_FOR_FUZZING=ON \
  -DSANITIZERS=fuzzer \
- -DCMAKE_C_COMPILER=clang-19 \
- -DCMAKE_CXX_COMPILER=clang++-19 \
+ -DCMAKE_C_COMPILER=clang-20 \
+ -DCMAKE_CXX_COMPILER=clang++-20 \
  -DCMAKE_C_FLAGS='-gdwarf-4' \
  -DCMAKE_CXX_FLAGS='-gdwarf-4' \
 "
-export LLVM_SYMBOLIZER_PATH="/usr/bin/llvm-symbolizer-19"
+export LLVM_SYMBOLIZER_PATH="/usr/bin/llvm-symbolizer-20"

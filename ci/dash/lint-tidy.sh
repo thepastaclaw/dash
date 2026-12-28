@@ -62,7 +62,10 @@ python3 "${BASE_ROOT_DIR}/ci/dash/lint-cstyle-casts.py" prepare \
   --output-dir "${CAST_LINT_DB}" \
   --source-root "${BASE_ROOT_DIR}"
 
+# Since clang-tidy 20 the header filter in src/.clang-tidy applies to every source,
+# so the subtree filtered out above has to be excluded as a header as well.
 if ! ( run-clang-tidy \
+  -exclude-header-filter='src/ipc/libmultiprocess/' \
   -checks=clang-diagnostic-old-style-cast,google-readability-casting \
   -warnings-as-errors=-clang-diagnostic-old-style-cast,-google-readability-casting \
   -clang-tidy-binary="${CLANG_TIDY_CACHE}" \

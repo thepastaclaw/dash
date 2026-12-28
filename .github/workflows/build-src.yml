@@ -133,7 +133,7 @@ jobs:
         run: |
           # Use the HOST and DEP_OPTS from the depends build, not this build-target
           # This ensures the build_id matches the cached packages
-          # DEP_OPTS may contain shell-quoted values, e.g. CXX='clang++-19 -stdlib=libc++'
+          # DEP_OPTS may contain shell-quoted values, e.g. CXX='clang++-20 -stdlib=libc++'
           eval "DEP_OPTS_ARGS=(${DEP_OPTS})"
           make -j$(nproc) -C depends HOST="${DEPENDS_HOST}" "${DEP_OPTS_ARGS[@]}"
         shell: bash

@@ -8,7 +8,6 @@
 #include <span.h>
 #include <support/cleanse.h>
 
-#include <memory>
 #include <optional>
 #include <stdint.h>
 #include <utility>

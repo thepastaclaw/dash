@@ -19,8 +19,8 @@ export GOAL="install"
 export BITCOIN_CONFIG="\
  -DBUILD_FOR_FUZZING=ON -DWITH_ZMQ=ON \
  -DSANITIZERS=fuzzer,address,undefined,float-divide-by-zero,integer \
- -DCMAKE_C_COMPILER=clang-19 \
- -DCMAKE_CXX_COMPILER=clang++-19 \
+ -DCMAKE_C_COMPILER=clang-20 \
+ -DCMAKE_CXX_COMPILER=clang++-20 \
  -DAPPEND_CFLAGS='-ftrivial-auto-var-init=pattern' \
  -DAPPEND_CXXFLAGS='-ftrivial-auto-var-init=pattern' \
  -DAPPEND_CPPFLAGS='-DDEBUG_LOCKORDER -DARENA_DEBUG -D_GLIBCXX_DEBUG -D_GLIBCXX_DEBUG_PEDANTIC' \
