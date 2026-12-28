@@ -23,3 +23,4 @@ export BITCOIN_CONFIG="\
  -DCMAKE_C_FLAGS='-gdwarf-4' \
  -DCMAKE_CXX_FLAGS='-gdwarf-4' \
 "
+export LLVM_SYMBOLIZER_PATH="/usr/bin/llvm-symbolizer-19"
