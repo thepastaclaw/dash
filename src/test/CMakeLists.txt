@@ -38,6 +38,7 @@ add_executable(test_bitcoin
   cachemultimap_tests.cpp
   checkdatasig_tests.cpp
   checkqueue_tests.cpp
+  cluster_linearize_tests.cpp
   coinjoin_dstxmanager_tests.cpp
   coinjoin_inouts_tests.cpp
   coinjoin_queue_tests.cpp
