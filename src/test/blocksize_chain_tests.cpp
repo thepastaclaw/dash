@@ -40,6 +40,7 @@
 #include <sync.h>
 #include <tinyformat.h>
 #include <test/util/setup_common.h>
+#include <test/util/transaction_utils.h>
 #include <test/util/txmempool.h>
 #include <txmempool.h>
 #include <uint256.h>
@@ -282,7 +283,7 @@ struct AdaptiveBlockSizeSetup : public TestChainSetup {
     bool AcceptHeader(const CBlock& block)
     {
         BlockValidationState state;
-        return Chainman().ProcessNewBlockHeaders({block.GetBlockHeader()}, state);
+        return Chainman().ProcessNewBlockHeaders({{block.GetBlockHeader()}}, state);
     }
 
     const CScript m_script;
