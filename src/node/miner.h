@@ -216,10 +216,13 @@ private:
       * Increments nPackagesSelected / nDescendantsUpdated with corresponding
       * statistics from the package selection (for logging statistics).
       * Provider transactions are applied to mn_list_builder (if set) and packages that do not
-      * apply are skipped. */
-    void addPackageTxs(const CTxMemPool& mempool, int& nPackagesSelected, int& nDescendantsUpdated,
+      * apply are skipped.
+      *
+      * @pre BlockAssembler::m_mempool must not be nullptr
+    */
+    void addPackageTxs(int& nPackagesSelected, int& nDescendantsUpdated,
                        const CBlockIndex* pindexPrev, CMNListBuilder* mn_list_builder)
-        EXCLUSIVE_LOCKS_REQUIRED(::cs_main, mempool.cs);
+        EXCLUSIVE_LOCKS_REQUIRED(::cs_main, !m_mempool->cs);
 
     // helper functions for addPackageTxs()
     /** Take for the header, the count of transactions and this coinbase their part of the block.
