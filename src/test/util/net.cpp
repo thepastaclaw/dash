@@ -154,7 +154,7 @@ std::unique_ptr<CNode> MakeTestPeer(NodeId id)
                                       /*addrIn=*/CAddress{CService{peer_in_addr, 8333}, NODE_NETWORK},
                                       /*nKeyedNetGroupIn=*/0,
                                       /*nLocalHostNonceIn=*/0,
-                                      /*addrBindIn=*/CAddress{},
+                                      /*addrBindIn=*/CService{},
                                       /*addrNameIn=*/std::string{},
                                       /*conn_type_in=*/ConnectionType::OUTBOUND_FULL_RELAY,
                                       /*inbound_onion=*/false)};
