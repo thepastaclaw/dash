@@ -532,7 +532,7 @@ CTransactionRef CCoinJoinServer::SelectCollateralToCharge()
     AssertLockHeld(cs_coinjoin);
 
     //we don't need to charge collateral for every offence.
-    if (GetRand<int>(/*nMax=*/100) > 33) return {};
+    if (FastRandomContext().randrange(100) > 33) return {};
 
     std::vector<CTransactionRef> vecOffendersCollaterals;
     const PoolState state{nState};
@@ -571,7 +571,7 @@ CTransactionRef CCoinJoinServer::SelectCollateralToCharge()
     if (vecOffendersCollaterals.empty()) return {};
 
     //mostly offending? Charge sometimes
-    if (vecOffendersCollaterals.size() >= nSessionCollaterals - 1 && GetRand<int>(/*nMax=*/100) > 33) return {};
+    if (vecOffendersCollaterals.size() >= nSessionCollaterals - 1 && FastRandomContext().randrange(100) > 33) return {};
 
     //everyone is an offender? That's not right
     if (vecOffendersCollaterals.size() >= nSessionCollaterals) return {};
@@ -604,7 +604,7 @@ void CCoinJoinServer::ChargeRandomFees(const std::vector<CTransactionRef>& colla
     AssertLockNotHeld(cs_coinjoin);
 
     for (const auto& txCollateral : collaterals) {
-        if (GetRand<int>(/*nMax=*/100) > 10) return;
+        if (FastRandomContext().randrange(100) > 10) return;
         LogPrint(BCLog::COINJOIN,
                  "CCoinJoinServer::ChargeRandomFees -- charging random fees, txCollateral=%s", txCollateral->ToString()); // NOLINT(bitcoin-unterminated-logprintf)
         ConsumeCollateral(txCollateral);
@@ -1082,7 +1082,7 @@ bool CCoinJoinServer::CreateNewSession(const CCoinJoinAccept& dsa, int nPeerVers
 
         // start new session
         nMessageIDRet = MSG_NOERR;
-        nSessionID = GetRand<int>(/*nMax=*/999999) + 1;
+        nSessionID = FastRandomContext().randrange(999999) + 1;
         nSessionDenom = dsa.nDenom;
         m_fRebalanceSession = dsa.IsRebalance();
         m_fHasLegacyParticipant = nPeerVersion < COINJOIN_REBALANCE_VERSION;

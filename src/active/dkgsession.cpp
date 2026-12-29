@@ -818,7 +818,7 @@ std::optional<typename ActiveDKGSession<Curve>::PrematureCommitment> ActiveDKGSe
 
     int lieType = -1;
     if (ShouldSimulateError(DKGError::type::COMMIT_LIE)) {
-        lieType = GetRand<int>(/*nMax=*/5);
+        lieType = FastRandomContext().randrange(5);
         logger.Batch("lying on commitment. lieType=%d", lieType);
     }
 

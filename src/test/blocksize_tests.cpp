@@ -201,7 +201,7 @@ BOOST_AUTO_TEST_CASE(invariants_over_random_chains)
             CheckStateBounds(params, state);
             const uint64_t limit{BlockSizeLimit(state)};
 
-            const uint64_t mode{rng.randrange(10)};
+            const uint64_t mode{rng.randrange(10u)};
             const uint64_t counted{mode < 4   ? limit
                                    : mode < 5 ? 0
                                    : mode < 9 ? rng.randrange(limit + 1)

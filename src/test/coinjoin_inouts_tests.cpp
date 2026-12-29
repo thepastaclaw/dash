@@ -274,12 +274,10 @@ static std::unique_ptr<CNode> MakePeer(NodeId id, uint32_t ipv4)
 
 BOOST_AUTO_TEST_CASE(server_signing_timeout_charges_each_offender_once)
 {
-    struct DeterministicRandom {
-        const bool previous{g_mock_deterministic_tests};
-        DeterministicRandom() { g_mock_deterministic_tests = true; }
-        ~DeterministicRandom() { g_mock_deterministic_tests = previous; }
-    } deterministic_random;
-    BOOST_REQUIRE_LE(GetRand<int>(100), 33);
+    SeedRandomForTest(SeedRand::ZEROS);
+    // SelectCollateralToCharge() draws up to twice before charging
+    BOOST_REQUIRE_LE(FastRandomContext().randrange(100), 33);
+    BOOST_REQUIRE_LE(FastRandomContext().randrange(100), 33);
 
     auto& connman{static_cast<ConnmanTestMsg&>(*Assert(m_node.connman))};
     CActiveMasternodeManager mn_activeman(connman, *m_node.chainman->ActiveEvo().dmnman, MakeSecretKey());
@@ -326,6 +324,7 @@ BOOST_AUTO_TEST_CASE(server_signing_timeout_charges_each_offender_once)
         }
         server.EnterSigningState();
         BOOST_REQUIRE(server.HasTimedOut());
+        SeedRandomForTest(SeedRand::ZEROS);
         server.CheckTimeout();
         for (size_t participant{0}; participant < collaterals.size(); ++participant) {
             BOOST_CHECK_EQUAL(m_node.mempool->exists(collaterals[participant]), offenders == 1 && participant == 0);

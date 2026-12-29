@@ -320,8 +320,8 @@ BOOST_AUTO_TEST_CASE(scan_proofs_agree_with_full_scans)
     size_t multi_rank_proofs{0};
     for (int round{0}; round < 300; ++round) {
         const bool indexed{round % 2 == 1};
-        const size_t sequence_count{indexed ? 2 + rng.randrange(3) : 1};
-        const size_t selected{indexed ? 2 : 1 + rng.randrange(4)};
+        const size_t sequence_count{indexed ? 2 + rng.randrange(3u) : 1};
+        const size_t selected{indexed ? 2 : 1 + rng.randrange(4u)};
         const int base{10 + static_cast<int>(rng.randrange(30))};
         // Distinct stand-in quorum blocks for every record of this round.
         std::vector<CBlockIndex> blocks(sequence_count * static_cast<size_t>(base));

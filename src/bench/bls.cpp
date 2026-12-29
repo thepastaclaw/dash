@@ -233,7 +233,7 @@ static void BLS_Verify_LargeAggregatedBlock1000PreVerified(benchmark::Bench& ben
     std::set<size_t> prevalidated;
 
     while (prevalidated.size() < 900) {
-        size_t idx = GetRand<size_t>(pubKeys.size());
+        size_t idx = FastRandomContext().randrange(pubKeys.size());
         if (prevalidated.count(idx)) {
             continue;
         }
