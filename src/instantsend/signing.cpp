@@ -405,7 +405,7 @@ std::optional<CFeeRate> InstantSendSigner::GetLockFeeFloor() const
     // they take up half of it. The rest are locked when they are mined. A mempool larger than
     // the default does not raise the limit: the other nodes have to hold these transactions too.
     const uint64_t max_pinned_usage{
-        static_cast<uint64_t>(std::min<int64_t>(m_mempool.m_max_size_bytes, DEFAULT_MAX_MEMPOOL_SIZE_MB * 1'000'000)) / 2};
+        static_cast<uint64_t>(std::min<int64_t>(m_mempool.m_opts.max_size_bytes, DEFAULT_MAX_MEMPOOL_SIZE_MB * 1'000'000)) / 2};
     LOCK(m_mempool.cs);
     if (m_mempool.GetPinnedUsage() > max_pinned_usage) return std::nullopt;
     return m_mempool.GetInstantSendMinFee();

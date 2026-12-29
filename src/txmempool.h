@@ -300,11 +300,11 @@ struct TxMempoolInfo
 class CTxMemPool
 {
 protected:
-    const int m_check_ratio; //!< Value n means that 1 times in n we check.
     std::atomic<unsigned int> nTransactionsUpdated{0}; //!< Used by getblocktemplate to trigger CreateNewBlock() invocation
     //! The MN manager of the chainstate holding this mempool
     std::atomic<CDeterministicMNManager*> m_dmnman{nullptr};
     llmq::CInstantSendManager& m_isman;
+    std::atomic<bool> m_relay_fee_signalled{false};
 
     CDeterministicMNManager& DMNManager() const { return *Assert(m_dmnman.load()); }
 
@@ -456,30 +456,7 @@ public:
 
     using Options = kernel::MemPoolOptions;
 
-    const int64_t m_max_size_bytes;
-    const uint64_t m_lock_fee_start_bytes;
-    const uint64_t m_lock_fee_step_bytes;
-    const std::chrono::seconds m_expiry;
-    const CFeeRate m_incremental_relay_feerate;
-
-private:
-    const CFeeRate m_min_relay_feerate;
-    const CFeeRate m_signalled_min_relay_feerate;
-    const CFeeRate m_coin_age_relay_feerate;
-    std::atomic<bool> m_relay_fee_signalled{false};
-
-public:
-    const CFeeRate m_dust_relay_feerate;
-    const bool m_permit_bare_multisig;
-    const std::optional<unsigned> m_max_datacarrier_bytes;
-    const bool m_require_standard;
-    const bool m_persist_v1_dat;
-    const bool m_address_index_enabled;
-    const bool m_spent_index_enabled;
-
-    const Limits m_limits;
-
-    ValidationSignals* const m_signals;
+    const Options m_opts;
 
     /** Create a new CTxMemPool.
      * Sanity checks will be off by default for performance, because otherwise
@@ -699,7 +676,7 @@ public:
      *  would otherwise be half of this, it is set to 0 instead.
      */
     CFeeRate GetMinFee() const {
-        return GetMinFee(m_max_size_bytes);
+        return GetMinFee(m_opts.max_size_bytes);
     }
 
     /** Remove transactions from the mempool until its dynamic size is <= sizelimit.
@@ -722,10 +699,10 @@ public:
     /** -minrelaytxfee. Its default rises in the block that has the EHF signal of relay_fee, see SetRelayFeeSignalled(). */
     CFeeRate MinRelayFeeRate() const
     {
-        return m_relay_fee_signalled ? m_signalled_min_relay_feerate : m_min_relay_feerate;
+        return m_relay_fee_signalled ? m_opts.signalled_min_relay_feerate : m_opts.min_relay_feerate;
     }
     /** -agedcoinrelayfee, the lowest fee rate coin age discounts MinRelayFeeRate() to */
-    CFeeRate CoinAgeRelayFeeRate() const { return std::min(m_coin_age_relay_feerate, MinRelayFeeRate()); }
+    CFeeRate CoinAgeRelayFeeRate() const { return std::min(m_opts.coin_age_relay_feerate, MinRelayFeeRate()); }
     /** Whether the chain the mempool follows has the EHF signal of relay_fee at its tip */
     void SetRelayFeeSignalled(bool signalled) { m_relay_fee_signalled = signalled; }
 
