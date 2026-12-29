@@ -68,6 +68,7 @@
 #include <util/std23.h>
 #include <util/strencodings.h>
 #include <util/time.h>
+#include <util/translation.h>
 #include <validation.h>
 
 #include <boost/multi_index/hashed_index.hpp>
@@ -1373,7 +1374,9 @@ void FuncTestMempoolReorg(TestChainSetup& setup)
     const auto collateralOutpoint = GetCollateralOutpoint(tx_collateral);
     auto tx_reg = CreateProRegTxExternalCollateral(chainman, utxos, 1, collateralOutpoint, scriptPayout, ownerKey, operatorKey, collateralKey, setup.coinbaseKey);
 
-    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node)};
+    bilingual_str error;
+    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node), error};
+    Assert(error.empty());
     TestMemPoolEntryHelper entry;
     LOCK2(cs_main, testPool.cs);
 
@@ -1469,7 +1472,9 @@ void FuncTestMempoolProTxKeyChangedConflictChain(TestChainSetup& setup)
     // The revocation that invalidates both pending ProUpServ transactions.
     auto tx_revoke = CreateProUpRevTx(chainman, utxos, proTxHash, operatorKey, setup.coinbaseKey);
 
-    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node)};
+    bilingual_str error;
+    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node), error};
+    Assert(error.empty());
     TestMemPoolEntryHelper entry;
     LOCK2(cs_main, testPool.cs);
 
@@ -1559,7 +1564,9 @@ void FuncTestMempoolDualProregtx(TestChainSetup& setup)
     const auto collateralOutpoint = GetCollateralOutpoint(tx_reg1);
     auto tx_reg2 = CreateProRegTxExternalCollateral(chainman, utxos, 2, collateralOutpoint, scriptPayout, ownerKey, operatorKey, collateralKey, setup.coinbaseKey);
 
-    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node)};
+    bilingual_str error;
+    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node), error};
+    Assert(error.empty());
     TestMemPoolEntryHelper entry;
     LOCK2(cs_main, testPool.cs);
 
@@ -1734,7 +1741,9 @@ void FuncTestMempoolProRegReplacementUpdateConflict(TestChainSetup& setup)
     }
 
     // Mempool acceptance must refuse the second of these once one is present.
-    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node)};
+    bilingual_str error;
+    CTxMemPool testPool{MemPoolOptionsForTest(setup.m_node), error};
+    Assert(error.empty());
     TestMemPoolEntryHelper entry;
 
     {
