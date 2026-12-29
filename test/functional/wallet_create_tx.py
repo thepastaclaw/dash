@@ -170,14 +170,14 @@ class CreateTxWalletTest(BitcoinTestFramework):
         self.log.info('Check wallet does not create ordinary transactions with nVersion=3')
         wallet_rpc = self.nodes[0].get_wallet_rpc(self.default_wallet_name)
 
-        self.nodes[0].createwallet("v3")
-        wallet_v3 = self.nodes[0].get_wallet_rpc("v3")
+        self.nodes[0].createwallet("version3")
+        wallet_v3 = self.nodes[0].get_wallet_rpc("version3")
 
         tx_data = wallet_rpc.send(outputs=[{wallet_v3.getnewaddress(): 25}], options={"change_position": 0})
         wallet_tx_data = wallet_rpc.gettransaction(tx_data["txid"])
         tx_current_version = tx_from_hex(wallet_tx_data["hex"])
 
-        # While v3 transactions are standard (they carry special transactions), the CURRENT_VERSION is 2.
+        # While version=3 transactions are standard (they carry special transactions), the CURRENT_VERSION is 2.
         # This test can be removed if CURRENT_VERSION is changed.
         assert_equal(tx_current_version.nVersion, 2)
         wallet_v3.unloadwallet()
