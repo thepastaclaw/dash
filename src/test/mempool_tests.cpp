@@ -12,6 +12,7 @@
 #include <util/check.h>
 #include <util/moneystr.h>
 #include <util/time.h>
+#include <util/translation.h>
 
 #include <test/util/setup_common.h>
 
@@ -683,7 +684,9 @@ BOOST_AUTO_TEST_CASE(relay_fee_signal_raises_the_default_minimum_relay_fee)
     const CFeeRate signalled{DEFAULT_SIGNALLED_MIN_RELAY_TX_FEE};
     BOOST_REQUIRE(before < signalled);
     {
-        CTxMemPool pool{MemPoolOptionsForTest(m_node)};
+        bilingual_str error;
+        CTxMemPool pool{MemPoolOptionsForTest(m_node), error};
+        Assert(error.empty());
         BOOST_CHECK(pool.MinRelayFeeRate() == before);
         // Nothing to discount as long as both rates are the same
         BOOST_CHECK(pool.CoinAgeRelayFeeRate() == before);
@@ -702,7 +705,9 @@ BOOST_AUTO_TEST_CASE(relay_fee_signal_raises_the_default_minimum_relay_fee)
         args.ForceSetArg("-minrelaytxfee", set_to);
         CTxMemPool::Options opts{MemPoolOptionsForTest(m_node)};
         BOOST_REQUIRE(!ApplyArgsManOptions(args, Params(), opts));
-        CTxMemPool pool{opts};
+        bilingual_str error;
+        CTxMemPool pool{opts, error};
+        Assert(error.empty());
         const CFeeRate expected{*Assert(ParseMoney(set_to))};
         for (const bool is_signalled : {false, true}) {
             pool.SetRelayFeeSignalled(is_signalled);

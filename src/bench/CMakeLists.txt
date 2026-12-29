@@ -24,6 +24,7 @@ add_executable(bench_bitcoin
   checkblock.cpp
   checkblockindex.cpp
   checkqueue.cpp
+  cluster_linearize.cpp
   disconnected_transactions.cpp
   crypto_hash.cpp
   descriptors.cpp
@@ -49,6 +50,7 @@ add_executable(bench_bitcoin
   pool.cpp
   pow_hash.cpp
   prevector.cpp
+  random.cpp
   readblock.cpp
   rollingbloom.cpp
   rpc_blockchain.cpp

@@ -41,7 +41,7 @@ static void BuildTestVectors(size_t count, size_t invalidCount,
     for (size_t i = 0; i < invalidCount; i++) {
         invalid[i] = true;
     }
-    Shuffle(invalid.begin(), invalid.end(), FastRandomContext());
+    std::shuffle(invalid.begin(), invalid.end(), FastRandomContext());
 
     for (size_t i = 0; i < count; i++) {
         secKeys[i].MakeNewKey();
@@ -233,7 +233,7 @@ static void BLS_Verify_LargeAggregatedBlock1000PreVerified(benchmark::Bench& ben
     std::set<size_t> prevalidated;
 
     while (prevalidated.size() < 900) {
-        size_t idx = GetRand<size_t>(pubKeys.size());
+        size_t idx = FastRandomContext().randrange(pubKeys.size());
         if (prevalidated.count(idx)) {
             continue;
         }

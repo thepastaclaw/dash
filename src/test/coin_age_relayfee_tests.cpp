@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(fee_stays_between_both_rates)
         for (CAmount& value : values) {
             value = rng.randrange(3 * COIN_AGE_FULL_OUTPUT_VALUE);
         }
-        const size_t inputs{1 + rng.randrange(10)};
+        const size_t inputs{1 + rng.randrange(10u)};
         const uint32_t size{TxSize(inputs, values.size())};
         const CAmount credit{static_cast<CAmount>(rng.randrange(2 * MIN_RELAY.GetFee(size)))};
         const CAmount fee{Fee(inputs, values, credit)};

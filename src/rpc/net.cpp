@@ -732,7 +732,7 @@ static RPCHelpMan getnetworkinfo()
         // Those fields can be deprecated, to be replaced by the getmempoolinfo fields
         obj.pushKV("relayfee", ValueFromAmount(node.mempool->MinRelayFeeRate().GetFeePerK()));
         obj.pushKV("agedcoinrelayfee", ValueFromAmount(node.mempool->CoinAgeRelayFeeRate().GetFeePerK()));
-        obj.pushKV("incrementalfee", ValueFromAmount(node.mempool->m_incremental_relay_feerate.GetFeePerK()));
+        obj.pushKV("incrementalfee", ValueFromAmount(node.mempool->m_opts.incremental_relay_feerate.GetFeePerK()));
     }
     UniValue localAddresses(UniValue::VARR);
     {

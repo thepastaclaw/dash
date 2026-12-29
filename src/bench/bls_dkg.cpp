@@ -201,7 +201,7 @@ public:
 
             std::set<size_t> invalidIndexes;
             for ([[maybe_unused]] const auto _ : util::irange(invalidCount)) {
-                size_t shareIdx = GetRand<size_t>(receivedSkShares.size());
+                size_t shareIdx = FastRandomContext().randrange(receivedSkShares.size());
                 receivedSkShares[shareIdx].MakeNewKey();
                 invalidIndexes.emplace(shareIdx);
             }

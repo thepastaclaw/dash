@@ -101,7 +101,7 @@ bool CWallet::SelectTxDSInsByDenomination(int nDenom, CAmount nValueMax, std::ve
 
     WalletCJLogPrint(this, "CWallet::%s -- vCoins.size(): %d, CoinType: %d\n", __func__, vCoins.size(), static_cast<int>(nCoinType));
 
-    Shuffle(vCoins.rbegin(), vCoins.rend(), FastRandomContext());
+    std::shuffle(vCoins.rbegin(), vCoins.rend(), FastRandomContext());
 
     for (const auto& out : vCoins) {
         Txid txHash = out.outpoint.hash;
@@ -522,7 +522,7 @@ std::vector<COutPoint> CWallet::SelectFullyMixedForPromotion(int nDenom, int nCo
 
     WalletCJLogPrint(this, "CWallet::%s -- vCoins.size(): %d\n", __func__, vCoins.size());
 
-    Shuffle(vCoins.rbegin(), vCoins.rend(), FastRandomContext());
+    std::shuffle(vCoins.rbegin(), vCoins.rend(), FastRandomContext());
 
     for (const auto& out : vCoins) {
         if (static_cast<int>(vecRet.size()) >= nCount) break;

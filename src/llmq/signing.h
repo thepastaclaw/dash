@@ -287,7 +287,7 @@ void IterateNodesRandom(NodesContainer& nodeStates, Continue&& cont, Callback&& 
     if (rndNodes.empty()) {
         return;
     }
-    Shuffle(rndNodes.begin(), rndNodes.end(), rnd);
+    std::shuffle(rndNodes.begin(), rndNodes.end(), rnd);
 
     size_t idx = 0;
     while (!rndNodes.empty() && cont()) {

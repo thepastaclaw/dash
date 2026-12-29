@@ -30,6 +30,7 @@ add_executable(fuzz
   chain.cpp
   chainlock_dash.cpp
   checkqueue.cpp
+  cluster_linearize.cpp
   coinjoin.cpp
   coins_view.cpp
   coinscache_sim.cpp

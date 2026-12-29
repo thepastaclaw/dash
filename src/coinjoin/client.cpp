@@ -1352,7 +1352,7 @@ CDeterministicMNCPtr CCoinJoinClientSession::GetRandomNotUsedMasternode()
                            [&vpMasternodesShuffled](const auto& dmn) { vpMasternodesShuffled.emplace_back(dmn); });
 
     // shuffle pointers
-    Shuffle(vpMasternodesShuffled.begin(), vpMasternodesShuffled.end(), FastRandomContext());
+    std::shuffle(vpMasternodesShuffled.begin(), vpMasternodesShuffled.end(), FastRandomContext());
 
     // loop through - using direct O(1) lookup instead of creating a set copy
     for (const auto& dmn : vpMasternodesShuffled) {
@@ -1603,7 +1603,7 @@ bool CCoinJoinClientSession::StartNewQueue(CAmount nBalanceNeedsAnonymized, CCon
         // try to get a single random denom out of setAmounts
         while (nSessionDenom == 0) {
             for (auto it = setAmounts.rbegin(); it != setAmounts.rend(); ++it) {
-                if (setAmounts.size() > 1 && GetRand<size_t>(/*nMax=*/2)) continue;
+                if (setAmounts.size() > 1 && FastRandomContext().randrange(2)) continue;
                 nSessionDenom = CoinJoin::AmountToDenomination(*it);
                 break;
             }
@@ -1934,7 +1934,7 @@ bool CCoinJoinClientSession::PrepareDenominate(int nMinRounds, int nMaxRounds, s
             scriptDenom = CScript();
         } else {
             // randomly skip some inputs when we have at least one of the same denom already
-            if (nSteps >= 1 && GetRand<size_t>(/*nMax=*/5) == 0) {
+            if (nSteps >= 1 && FastRandomContext().randrange(5) == 0) {
                 // still count it as a step to randomize number of inputs
                 // if we have more than (or exactly) COINJOIN_ENTRY_MAX_SIZE of them
                 ++nSteps;
@@ -2229,7 +2229,7 @@ bool CCoinJoinClientSession::CreateCollateralTransaction(CMutableTransaction& tx
         return false;
     }
 
-    const auto& output = vCoins.at(GetRand(vCoins.size()));
+    const auto& output = vCoins.at(FastRandomContext().randrange(vCoins.size()));
     const CTxOut txout = output.txout;
 
     txCollateral.vin.clear();
@@ -2518,7 +2518,7 @@ void CCoinJoinClientManager::DoMaintenance(ChainstateManager& chainman, CConnman
     ProcessPendingDsaRequest(connman);
     if (m_do_auto_next_run == m_tick) {
         DoAutomaticDenominating(chainman, connman, mempool);
-        m_do_auto_next_run = m_tick + COINJOIN_AUTO_TIMEOUT_MIN + GetRand<int>(/*nMax=*/COINJOIN_AUTO_TIMEOUT_MAX - COINJOIN_AUTO_TIMEOUT_MIN);
+        m_do_auto_next_run = m_tick + COINJOIN_AUTO_TIMEOUT_MIN + FastRandomContext().randrange(COINJOIN_AUTO_TIMEOUT_MAX - COINJOIN_AUTO_TIMEOUT_MIN);
     }
 }
 

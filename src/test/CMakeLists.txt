@@ -38,6 +38,7 @@ add_executable(test_bitcoin
   cachemultimap_tests.cpp
   checkdatasig_tests.cpp
   checkqueue_tests.cpp
+  cluster_linearize_tests.cpp
   coinjoin_dstxmanager_tests.cpp
   coinjoin_inouts_tests.cpp
   coinjoin_queue_tests.cpp
@@ -178,7 +179,6 @@ add_executable(test_bitcoin
   validationinterface_tests.cpp
   versionbits_tests.cpp
   witness_tests.cpp
-  xoroshiro128plusplus_tests.cpp
 )
 set_target_properties(test_bitcoin PROPERTIES OUTPUT_NAME test_dash)
 

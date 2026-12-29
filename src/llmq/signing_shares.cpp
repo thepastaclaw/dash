@@ -1016,7 +1016,7 @@ void CSigSharesManager::CollectSigSharesToRequest(std::unordered_map<NodeId, Uin
         }
         shuffledNodeIds.emplace_back(nodeId);
     }
-    Shuffle(shuffledNodeIds.begin(), shuffledNodeIds.end(), rnd);
+    std::shuffle(shuffledNodeIds.begin(), shuffledNodeIds.end(), rnd);
 
     for (const auto& nodeId : shuffledNodeIds) {
         auto& nodeState = nodeStates[nodeId];
@@ -1276,7 +1276,7 @@ bool CSigSharesManager::SendMessages(bool own_shares_only)
         auto* session = nodeState.GetSessionBySignHash(signHash);
         assert(session);
         while (session->sendSessionId == UNINITIALIZED_SESSION_ID) {
-            const uint32_t session_id{GetRand<uint32_t>()};
+            const uint32_t session_id{FastRandomContext().rand<uint32_t>()};
             if (std::ranges::all_of(nodeState.sessions,
                                     [&session_id](const auto& s) { return s.second.sendSessionId != session_id; })) {
                 // No session is using this id yet

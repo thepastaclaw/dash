@@ -1140,7 +1140,7 @@ CBloomFilter CGovernanceManager::GetVoteBloomFilter(const uint256& nHash) const
     }
 
     CBloomFilter filter(Params().GetConsensus().nGovernanceFilterElements, GOVERNANCE_FILTER_FP_RATE,
-                        GetRand<int>(/*nMax=*/999999), BLOOM_UPDATE_ALL);
+                        FastRandomContext().randrange(999999), BLOOM_UPDATE_ALL);
 
     std::vector<CGovernanceVote> vecVotes = WITH_LOCK(pObj->cs, return pObj->GetVoteFile().GetVotes());
     for (const auto& vote : vecVotes) {
