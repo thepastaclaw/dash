@@ -1016,7 +1016,7 @@ void CSigSharesManager::CollectSigSharesToRequest(std::unordered_map<NodeId, Uin
         }
         shuffledNodeIds.emplace_back(nodeId);
     }
-    Shuffle(shuffledNodeIds.begin(), shuffledNodeIds.end(), rnd);
+    std::shuffle(shuffledNodeIds.begin(), shuffledNodeIds.end(), rnd);
 
     for (const auto& nodeId : shuffledNodeIds) {
         auto& nodeState = nodeStates[nodeId];
