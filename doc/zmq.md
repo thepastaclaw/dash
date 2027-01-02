@@ -46,12 +46,10 @@ operation.
 
 ## Enabling
 
-ZeroMQ support is disabled by default. Install the prerequisites and enable it
-when configuring Dash Core:
+By default, the ZeroMQ feature is not automatically compiled.
+To enable, use `-DWITH_ZMQ=ON` when configuring the build system:
 
     $ cmake -B build -DWITH_ZMQ=ON
-
-Use `-DWITH_ZMQ=OFF` to disable it.
 
 To actually enable operation, one must set the appropriate options on
 the command line or in the configuration file.
