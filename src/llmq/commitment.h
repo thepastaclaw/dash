@@ -67,11 +67,11 @@ public:
 
     int CountSigners() const
     {
-        return int(std::count(signers.begin(), signers.end(), true));
+        return static_cast<int>(std::count(signers.begin(), signers.end(), true));
     }
     int CountValidMembers() const
     {
-        return int(std::count(validMembers.begin(), validMembers.end(), true));
+        return static_cast<int>(std::count(validMembers.begin(), validMembers.end(), true));
     }
 
     bool VerifySignatureAsync(const llmq::UtilParameters& util_params,

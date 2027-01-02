@@ -14,8 +14,8 @@ export GOAL="install"
 # Temporarily pin dwarf 4, until using Valgrind 3.20 or later
 export BITCOIN_CONFIG="\
  -DWITH_ZMQ=ON -DWITH_BDB=ON -DWARN_INCOMPATIBLE_BDB=OFF -DBUILD_GUI=OFF \
- -DCMAKE_C_COMPILER=clang-19 \
- -DCMAKE_CXX_COMPILER=clang++-19 \
+ -DCMAKE_C_COMPILER=clang-20 \
+ -DCMAKE_CXX_COMPILER=clang++-20 \
  -DCMAKE_C_FLAGS='-gdwarf-4' \
  -DCMAKE_CXX_FLAGS='-gdwarf-4' \
 "  # TODO enable GUI

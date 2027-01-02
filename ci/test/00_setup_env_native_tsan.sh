@@ -27,8 +27,8 @@ case "${DEPENDS_ARCH:-$(uname -m)}" in
     fi
     ;;
 esac
-export PACKAGES="clang-19 llvm-19 libclang-rt-19-dev libc++abi-19-dev libc++-19-dev python3-zmq"
-export DEP_OPTS="CC=clang-19 CXX='clang++-19 -stdlib=libc++'"
+export PACKAGES="clang-20 llvm-20 libclang-rt-20-dev libc++abi-20-dev libc++-20-dev python3-zmq"
+export DEP_OPTS="CC=clang-20 CXX='clang++-20 -stdlib=libc++'"
 export TEST_RUNNER_EXTRA="--extended --exclude feature_pruning.py,feature_dbcrash.py,wallet_multiwallet.py" # Temporarily suppress ASan heap-use-after-free (see issue #14163)
 export TEST_RUNNER_EXTRA="${TEST_RUNNER_EXTRA} --timeout-factor=4"  # Increase timeout because sanitizers slow down
 export TEST_RUNNER_JOBS=8

@@ -159,7 +159,7 @@ jobs:
           HOST: ${{ needs.check-cache.outputs.host }}
           DEP_OPTS: ${{ needs.check-cache.outputs.dep-opts }}
         run: |
-          # DEP_OPTS may contain shell-quoted values, e.g. CXX='clang++-19 -stdlib=libc++'
+          # DEP_OPTS may contain shell-quoted values, e.g. CXX='clang++-20 -stdlib=libc++'
           eval "DEP_OPTS_ARGS=(${DEP_OPTS})"
           env "${DEP_OPTS_ARGS[@]}" make -j$(nproc) -C depends
         shell: bash

@@ -12,8 +12,8 @@ FROM ./ci.Dockerfile
 
 USER root
 
-ARG LLVM_VERSION=19
-ARG LLVM_TAG=llvmorg-19.1.7
+ARG LLVM_VERSION=20
+ARG LLVM_TAG=llvmorg-20.1.8
 
 RUN set -ex; \
     apt-get update && apt-get install ${APT_ARGS} ninja-build; \

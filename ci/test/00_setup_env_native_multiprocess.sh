@@ -28,7 +28,7 @@ case "${DEPENDS_ARCH:-$(uname -m)}" in
     ;;
 esac
 export PACKAGES="llvm clang"
-export DEP_OPTS="MULTIPROCESS=1 CC=clang-19 CXX=clang++-19"
+export DEP_OPTS="MULTIPROCESS=1 CC=clang-20 CXX=clang++-20"
 export RUN_TIDY=true
 export GOAL="install"
 export TEST_RUNNER_EXTRA="--v2transport"
